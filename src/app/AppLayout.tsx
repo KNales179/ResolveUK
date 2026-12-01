@@ -2,12 +2,10 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { toggleTheme, useThemeName } from '../lib/theme'
-import { PageIntro } from '../components/site/PageTransition'
 import { PageSkeleton } from '../components/ui/Skeleton'
 import { TourProvider } from './tour/Tour'
 import { isRunningInstalled } from '../lib/install'
 import { Icon, type IconName } from '../components/ui/Icon'
-import { Backdrop, VeinsSync } from '../components/site/Backdrop'
 import { LEAF_LEFT_PATH, LEAF_RIGHT_PATH, PIN_PATH, R_PATH } from '../components/site/logoPaths'
 import { canSee, ROLES, useAppSession } from './session'
 import { NotificationBell } from './components/NotificationBell'
@@ -46,13 +44,28 @@ export function AppLayout() {
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [location.pathname])
-  // The same page entrance as the public site, on every app page.
+
+  // The tab bar's height, shared as --tabbar-h, so anything else pinned to the bottom of the screen
+  // (the report form's Send bar, the update notice) sits just above it instead of underneath it.
+  // 0 on wide screens, where the tab bar is hidden.
+  const tabBar = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const nav = tabBar.current
+    if (!nav) return
+    const root = document.documentElement
+    const publish = () => root.style.setProperty('--tabbar-h', `${nav.offsetHeight}px`)
+    publish()
+    const ro = new ResizeObserver(publish)
+    ro.observe(nav)
+    return () => {
+      ro.disconnect()
+      root.style.removeProperty('--tabbar-h')
+    }
+  }, [])
 
   return (
     <TourProvider>
     <div className="relative min-h-svh pb-24 lg:pb-0">
-      <VeinsSync />
-      <Backdrop kind="page" />
       {s.demo && <DemoBanner />}
       <header className="site-header sticky top-0 z-40 border-b border-line">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
@@ -62,7 +75,7 @@ export function AppLayout() {
               <path fill="var(--c-logo-leaf-r, var(--c-accent))" d={LEAF_RIGHT_PATH} />
               <path fill="var(--c-logo-leaf-l, var(--c-accent-display))" d={LEAF_LEFT_PATH} />
             </svg>
-            <span className="hidden sm:inline">Resolve UK</span>
+            <span className="wordmark hidden text-[1.05rem] sm:inline">Resolve</span>
           </Link>
           <nav className="ml-3 hidden items-center gap-1 lg:flex" aria-label="App sections">
             {items.map((i) => (
@@ -87,15 +100,13 @@ export function AppLayout() {
             and only this area shows a skeleton while a page's code arrives. Keyed by section (a
             report opening in the drawer is still the Reports page, so it never remounts it). */}
         <Suspense key={location.pathname.startsWith('/app/reports') ? '/app/reports' : location.pathname} fallback={<PageSkeleton />}>
-          <PageIntro id={location.pathname}>
-            <Outlet />
-          </PageIntro>
+          <Outlet />
         </Suspense>
       </main>
 
       {/* Phones and tablets: the sections as a bottom tab bar, in thumb reach. */}
       {createPortal(
-        <nav className="app-bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-line lg:hidden" aria-label="App sections" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+        <nav ref={tabBar} className="app-bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-line lg:hidden" aria-label="App sections" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
           <ul className="mx-auto grid max-w-xl" style={{ gridTemplateColumns: `repeat(${bottomItems.length + (bottomItems.length <= 5 ? 1 : 0)}, minmax(0, 1fr))` }}>
             {bottomItems.map((i) => (
               <li key={i.to}>

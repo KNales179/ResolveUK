@@ -40,7 +40,7 @@ export function JoinDialog({ org, onClose, onSent }: { org: Org; onClose: () => 
     <>
       <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
       <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-        <div role="dialog" aria-modal="true" aria-labelledby="join-title" data-lenis-prevent className="card rise max-h-[90svh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-3xl p-6 sm:p-8">
+        <div role="dialog" aria-modal="true" aria-labelledby="join-title" className="card rise max-h-[90svh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-3xl p-6 sm:p-8">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-sm font-semibold text-soft">Apply to join</p>

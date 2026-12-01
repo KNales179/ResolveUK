@@ -122,7 +122,7 @@ export function AppHome() {
           </h1>
 
           {/* Shortcuts as a strip on phones and tablets */}
-          <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 xl:hidden" data-lenis-prevent>
+          <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 xl:hidden">
             {shortcuts.slice(0, 5).map((x) => (
               <Link key={x.to} to={x.to} className="btn btn-ghost btn-sm shrink-0">
                 <Icon name={x.icon} className="size-4" /> {x.label}

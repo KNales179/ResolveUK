@@ -195,6 +195,7 @@ export function IntroSplash() {
   return (
     <div
       ref={rootRef}
+      data-splash
       className="fixed inset-0 z-[200] grid place-content-center justify-items-center gap-2 bg-bg"
       style={{ clipPath: 'inset(0% 0% 0% 0%)' }}
       aria-hidden="true"

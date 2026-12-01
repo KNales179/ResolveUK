@@ -43,10 +43,10 @@ export function CommunityPage() {
               A report that is safe for volunteers, such as litter, stays with the council as normal, but the council can also offer it to a checked local group. If the group takes it on, the report shows who cleared it and how, with photos, instead of waiting in a queue.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/app/community" className="btn btn-ink">
+              <Link to="/app/community" className="btn btn-primary">
                 Find a group near you <Icon name="arrow" className="size-4" />
               </Link>
-              <Link to="/app/community/new?kind=community" className="btn btn-ink-ghost">
+              <Link to="/app/community/new?kind=community" className="btn btn-ghost">
                 Start a group
               </Link>
             </div>

@@ -6,13 +6,10 @@ const MapFocus = lazy(() => import('../../components/MapFocus').then((m) => ({ d
 import maplibregl, { type GeoJSONSource, type Map as MapLibreMap } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import '../../map.css'
-import { useThemeName, type ThemeName } from '../../lib/theme'
 import { centreOf, type Org, type Polygon } from '../../lib/orgs'
 
-const STYLES: Record<ThemeName, string> = {
-  light: 'https://tiles.openfreemap.org/styles/liberty',
-  dark: 'https://tiles.openfreemap.org/styles/liberty', // darkened by a CSS filter, see MapPicker
-}
+// The same clear, light map in both themes: a map is a picture of a real place.
+const STYLE = 'https://tiles.openfreemap.org/styles/liberty'
 const COLOR = { community: '#2f9e44', commercial: '#1d4ed8' }
 
 function areasGeoJSON(orgs: Org[]) {
@@ -78,13 +75,12 @@ export function setAreas(m: MapLibreMap, orgs: Org[], visible = true) {
 export function AreaMap({ orgs, focus, onPick, className = '' }: { orgs: Org[]; focus?: Polygon | null; onPick?: (id: string) => void; className?: string }) {
   const box = useRef<HTMLDivElement>(null)
   const map = useRef<MapLibreMap | null>(null)
-  const theme = useThemeName()
   const latest = useRef({ orgs, focus, onPick })
   latest.current = { orgs, focus, onPick }
 
   useEffect(() => {
     if (!box.current) return
-    const m = new maplibregl.Map({ container: box.current, style: STYLES[theme], center: [-2.5, 54.2], zoom: 5, attributionControl: { compact: true } })
+    const m = new maplibregl.Map({ container: box.current, style: STYLE, center: [-2.5, 54.2], zoom: 5, attributionControl: { compact: true } })
     foldCredits(m)
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
     map.current = m
@@ -117,10 +113,6 @@ export function AreaMap({ orgs, focus, onPick, className = '' }: { orgs: Org[]; 
   }, [])
 
   useEffect(() => {
-    map.current?.setStyle(STYLES[theme])
-  }, [theme])
-
-  useEffect(() => {
     const m = map.current
     if (m?.isStyleLoaded()) setAreas(m, orgs)
   }, [orgs])
@@ -140,7 +132,6 @@ export function AreaPicker({ value, onChange, start }: { value: Polygon | null; 
   const box = useRef<HTMLDivElement>(null)
   const map = useRef<MapLibreMap | null>(null)
   const pts = useRef<number[][]>(value ? value.coordinates[0].slice(0, -1) : [])
-  const theme = useThemeName()
 
   const render = () => {
     const m = map.current
@@ -159,8 +150,8 @@ export function AreaPicker({ value, onChange, start }: { value: Polygon | null; 
     else {
       m.addSource('draw', { type: 'geojson', data })
       m.addLayer({ id: 'draw-fill', type: 'fill', source: 'draw', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': '#2f9e44', 'fill-opacity': 0.2 } })
-      m.addLayer({ id: 'draw-line', type: 'line', source: 'draw', filter: ['!=', ['geometry-type'], 'Point'], paint: { 'line-color': '#1f6b4f', 'line-width': 2.5 } })
-      m.addLayer({ id: 'draw-pts', type: 'circle', source: 'draw', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 5, 'circle-color': '#ffffff', 'circle-stroke-color': '#1f6b4f', 'circle-stroke-width': 2.5 } })
+      m.addLayer({ id: 'draw-line', type: 'line', source: 'draw', filter: ['!=', ['geometry-type'], 'Point'], paint: { 'line-color': '#0b3d36', 'line-width': 2.5 } })
+      m.addLayer({ id: 'draw-pts', type: 'circle', source: 'draw', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 5, 'circle-color': '#ffffff', 'circle-stroke-color': '#0b3d36', 'circle-stroke-width': 2.5 } })
     }
   }
   const emit = () => {
@@ -171,7 +162,7 @@ export function AreaPicker({ value, onChange, start }: { value: Polygon | null; 
 
   useEffect(() => {
     if (!box.current) return
-    const m = new maplibregl.Map({ container: box.current, style: STYLES[theme], center: start ?? [-2.5, 54.2], zoom: start ? 12 : 5.2, attributionControl: { compact: true } })
+    const m = new maplibregl.Map({ container: box.current, style: STYLE, center: start ?? [-2.5, 54.2], zoom: start ? 12 : 5.2, attributionControl: { compact: true } })
     foldCredits(m)
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
     m.doubleClickZoom.disable()
@@ -190,10 +181,6 @@ export function AreaPicker({ value, onChange, start }: { value: Polygon | null; 
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-
-  useEffect(() => {
-    map.current?.setStyle(STYLES[theme])
-  }, [theme])
 
   return (
     <div>
@@ -224,7 +211,6 @@ export function PointPicker({ value, onChange, className = '', readOnly = false 
   const box = useRef<HTMLDivElement>(null)
   const map = useRef<MapLibreMap | null>(null)
   const marker = useRef<maplibregl.Marker | null>(null)
-  const theme = useThemeName()
   const [locating, setLocating] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const [focus, setFocus] = useState(false) // the big, full-screen picker
@@ -244,7 +230,7 @@ export function PointPicker({ value, onChange, className = '', readOnly = false 
 
   useEffect(() => {
     if (!box.current) return
-    const m = new maplibregl.Map({ container: box.current, style: STYLES[theme], center: value ?? [-2.5, 54.2], zoom: value ? 14 : 5.2, attributionControl: { compact: true } })
+    const m = new maplibregl.Map({ container: box.current, style: STYLE, center: value ?? [-2.5, 54.2], zoom: value ? 14 : 5.2, attributionControl: { compact: true } })
     foldCredits(m)
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
     map.current = m
@@ -270,10 +256,6 @@ export function PointPicker({ value, onChange, className = '', readOnly = false 
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-
-  useEffect(() => {
-    map.current?.setStyle(STYLES[theme])
-  }, [theme])
 
   function locate() {
     setProblem(null)

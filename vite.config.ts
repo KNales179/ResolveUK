@@ -32,7 +32,7 @@ export default defineConfig({
         short_name: 'Resolve UK',
         description: 'Report environmental issues in your area and track their resolution.',
         theme_color: '#99b788',
-        background_color: '#0b3d36',
+        background_color: '#f0f5ec',
         display: 'standalone',
         // The installed app opens on the app itself (signed in: home; otherwise sign-in), as in Fico.
         // `id` stays what the old start address made it, so phones that already installed Resolve

@@ -1,6 +1,5 @@
-// Drawing for the site's backgrounds (picked by the owner from the "Resolve Backdrops" samples):
-// contour lines (homepage), leaf shadows (dappled light, on every other page, over soft colour
-// fields), and leaf veins (navbar and footer). All drawn in code from the brand greens; no images.
+// Drawing for the site's background: contour lines like an Ordnance Survey map, behind the top of
+// each public page (see Backdrop.tsx) and on the sign-in panel. Drawn in code; no images.
 
 type Ctx = CanvasRenderingContext2D
 
@@ -87,81 +86,4 @@ export function drawContours(ctx: Ctx, w: number, h: number, color: string, alph
     }
     ctx.stroke()
   }
-}
-
-// Leaf silhouettes along a few branches reaching in from the top right; blurred and faded by CSS
-// they read as sunlight through a tree.
-export function drawLeaves(ctx: Ctx, w: number, h: number, color: string) {
-  const r = rng(5)
-  ctx.fillStyle = color
-  const leaf = (x: number, y: number, len: number, ang: number) => {
-    ctx.save()
-    ctx.translate(x, y)
-    ctx.rotate(ang)
-    ctx.beginPath()
-    ctx.moveTo(0, 0)
-    ctx.quadraticCurveTo(len * 0.5, -len * 0.32, len, 0)
-    ctx.quadraticCurveTo(len * 0.5, len * 0.32, 0, 0)
-    ctx.fill()
-    ctx.restore()
-  }
-  for (let b = 0; b < 9; b++) {
-    let x = w * (0.45 + r() * 0.6)
-    let y = -20 + r() * h * 0.25
-    let ang = Math.PI * (0.55 + r() * 0.5)
-    const n = 26 + Math.floor(r() * 18)
-    for (let i = 0; i < n; i++) {
-      x += Math.cos(ang) * 16
-      y += Math.sin(ang) * 16
-      ang += (r() - 0.5) * 0.25
-      leaf(x, y, 34 + r() * 30, ang + (i % 2 ? 0.9 : -0.9) + (r() - 0.5) * 0.5)
-    }
-  }
-}
-
-// A fine branching vein pattern (leaf venation), growing in from the edges.
-export function drawVeins(ctx: Ctx, w: number, h: number, color: string, strength = 1) {
-  const r = rng(23)
-  ctx.lineCap = 'round'
-  const branch = (x: number, y: number, ang: number, len: number, width: number, depth: number) => {
-    if (depth > 8 || len < 6) return
-    const x2 = x + Math.cos(ang) * len
-    const y2 = y + Math.sin(ang) * len
-    ctx.strokeStyle = rgba(color, Math.max(0.03, 0.16 - depth * 0.015) * strength)
-    ctx.lineWidth = width
-    ctx.beginPath()
-    ctx.moveTo(x, y)
-    ctx.quadraticCurveTo((x + x2) / 2 + (r() - 0.5) * len * 0.3, (y + y2) / 2 + (r() - 0.5) * len * 0.3, x2, y2)
-    ctx.stroke()
-    branch(x2, y2, ang + (r() - 0.5) * 0.35, len * 0.86, width * 0.82, depth + 1)
-    if (r() < 0.62) branch(x2, y2, ang + (r() < 0.5 ? -1 : 1) * (0.5 + r() * 0.5), len * 0.64, width * 0.7, depth + 1)
-  }
-  const roots: Array<[number, number, number]> = [
-    [-20, h * 0.85, -0.45], [w + 20, h * 0.25, Math.PI + 0.35], [w * 0.3, h + 20, -1.25], [w + 20, h * 0.95, Math.PI + 0.6], [-20, h * 0.15, 0.3],
-  ]
-  for (const [x, y, a] of roots) branch(x, y, a, 120, 3, 0)
-}
-
-// A canvas sized to the viewport at the screen's pixel density (capped at 2).
-export function viewportCanvas(): [HTMLCanvasElement, Ctx, number, number] {
-  const c = document.createElement('canvas')
-  const dpr = Math.min(2, window.devicePixelRatio || 1)
-  const w = window.innerWidth
-  const h = window.innerHeight
-  c.width = Math.round(w * dpr)
-  c.height = Math.round(h * dpr)
-  const ctx = c.getContext('2d')!
-  ctx.scale(dpr, dpr)
-  return [c, ctx, w, h]
-}
-
-// The vein pattern as an image the navbar and footer use as a background (set as --veins on <html>).
-export function veinsTile(color: string, strength: number): string {
-  const w = 1600
-  const h = 360
-  const c = document.createElement('canvas')
-  c.width = w
-  c.height = h
-  drawVeins(c.getContext('2d')!, w, h, color, strength)
-  return c.toDataURL('image/png')
 }

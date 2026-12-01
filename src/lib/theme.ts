@@ -8,31 +8,41 @@ onOtherTab((msg) => {
 })
 
 // Follows the device's light or dark setting. The toggle only tries the other one for this visit;
-// a refresh goes back to the device setting. Where the browser supports it, the switch plays as a
-// circle growing from the button that was clicked until it covers the screen and reveals the new
-// theme underneath it, instead of an instant flip.
-// Switching light and dark: a quick, light crossfade (about a third of a second) from the old look
-// to the new one, and the sun/moon icon gives a small spin. Only opacity changes during the fade,
-// which the graphics chip does on its own, so it stays smooth on a phone (the earlier growing
-// circle redrew a full-page picture every frame). Instant for anyone who prefers less motion, and
-// in browsers without view transitions. `_origin` (where the tap was) is kept so callers needn't change.
-export function toggleTheme(_origin?: { x: number; y: number }): void {
+// a refresh goes back to the device setting.
+// Switching plays as a circle growing from the button that was clicked until it covers the screen,
+// revealing the new theme underneath it; the sun/moon icon gives a small turn as it lands. Instant
+// for anyone who prefers less motion, and in browsers without view transitions.
+export function toggleTheme(origin?: { x: number; y: number }): void {
   const root = document.documentElement
   const next = root.dataset.theme === 'dark' ? 'light' : 'dark'
   tellOtherTabs({ type: 'theme', theme: next })
 
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  // The icon's spin is switched on at the same moment as the new theme, so the outgoing icon is
-  // never caught mid-spin.
+  // The icon's turn starts at the same moment as the new theme, so the outgoing icon is never
+  // caught mid-turn.
   const apply = () => {
     if (!still) {
       root.classList.add('theme-switching')
-      window.setTimeout(() => root.classList.remove('theme-switching'), 600)
+      window.setTimeout(() => root.classList.remove('theme-switching'), 700)
     }
     root.dataset.theme = next
   }
-  if (!document.startViewTransition || still) apply()
-  else document.startViewTransition(apply)
+  if (!document.startViewTransition || still) {
+    apply()
+    return
+  }
+  // The circle starts at the click (or the top right, where the button sits, for a keyboard press)
+  // and grows to the farthest corner of the screen.
+  const x = origin?.x ?? window.innerWidth - 40
+  const y = origin?.y ?? 40
+  const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
+  const t = document.startViewTransition(apply)
+  void t.ready.then(() => {
+    root.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+      { duration: 650, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', pseudoElement: '::view-transition-new(root)' },
+    )
+  })
 }
 
 export type ThemeName = 'light' | 'dark'

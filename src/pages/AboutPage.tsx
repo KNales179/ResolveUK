@@ -34,7 +34,7 @@ export function AboutPage() {
   return (
     <div className="relative">
       <PageBackdrop />
-      <main className="cv grid-texture grid-shimmer mx-auto max-w-7xl px-5 pb-24 pt-32 sm:px-8 sm:pt-40">
+      <main className="cv relative mx-auto max-w-7xl px-5 pb-24 pt-32 sm:px-8 sm:pt-40">
         <Reveal className="accent-panel grid gap-8 rounded-3xl p-8 sm:p-12 lg:grid-cols-[1.1fr_.9fr] lg:items-center">
           <div>
             <p className="eyebrow">About</p>
@@ -105,9 +105,9 @@ export function AboutPage() {
         <Reveal className="mt-16">
           <h2 className="font-serif text-2xl">What it does today</h2>
           {/* Below `lg` the three tiles are one compact divided list; from `lg` up, a bento grid. */}
-          <ul className="panel-tint divide-y divide-line mt-6 overflow-hidden rounded-3xl lg:hidden">
+          <ul className="mt-6 divide-y divide-line border-y border-line lg:hidden">
             {TODAY_TILES.map(([icon, title, text]) => (
-              <CornerHover as="li" key={title} className="flex items-start gap-3.5 px-5 py-4">
+              <CornerHover as="li" key={title} className="flex items-start gap-3.5 py-4">
                 <span className="tile-icon size-10 shrink-0 rounded-lg">
                   <Icon name={icon} className="size-4" />
                 </span>
@@ -120,14 +120,14 @@ export function AboutPage() {
           </ul>
 
           <div className="mt-6 hidden gap-5 lg:grid lg:grid-cols-[1.3fr_1fr_1fr]">
-            {TODAY_TILES.map(([icon, title, text], i) => (
+            {TODAY_TILES.map(([icon, title, text]) => (
               <CornerHover key={title} className="block">
-                <div className={`hover-lift flex h-full flex-col rounded-3xl p-7 sm:p-8 ${i === 0 ? 'accent-panel' : 'card'}`}>
+                <div className="flex h-full flex-col border-t border-line-strong pt-6">
                   <span className="tile-icon size-12 rounded-2xl">
                     <Icon name={icon} className="size-6" />
                   </span>
                   <h3 className="mt-5 font-serif text-2xl">{title}</h3>
-                  <p className={`mt-2.5 leading-relaxed ${i === 0 ? '' : 'text-soft'}`}>{text}</p>
+                  <p className="mt-2.5 leading-relaxed text-soft">{text}</p>
                 </div>
               </CornerHover>
             ))}

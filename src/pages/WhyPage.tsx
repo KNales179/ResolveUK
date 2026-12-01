@@ -23,7 +23,7 @@ export function WhyPage() {
   return (
     <div className="relative">
       <PageBackdrop />
-      <main className="cv grid-texture grid-shimmer mx-auto max-w-7xl px-5 pb-24 pt-32 sm:px-8 sm:pt-40">
+      <main className="cv relative mx-auto max-w-7xl px-5 pb-24 pt-32 sm:px-8 sm:pt-40">
         <Reveal className="accent-panel rounded-3xl p-8 sm:p-12">
           <p className="eyebrow">Why Resolve UK exists</p>
           <h1 className="mt-4 max-w-2xl text-4xl sm:text-5xl">Reported isn't the same as <span className="hl">fixed.</span></h1>
@@ -40,7 +40,7 @@ export function WhyPage() {
               itself, so its hover tint can't override the tile's own solid background. */}
           <div className="mt-6 grid gap-4">
             <CornerHover className="block">
-              <div className="accent-panel hover-lift grid gap-5 rounded-3xl p-7 sm:p-9 lg:grid-cols-[auto_1fr] lg:items-center">
+              <div className="accent-panel grid gap-5 rounded-3xl p-7 sm:p-9 lg:grid-cols-[auto_1fr] lg:items-center">
                 <span className="tile-icon size-16 shrink-0 rounded-2xl bg-black/10">
                   <Icon name={STATS[0][0]} className="size-8" />
                 </span>
@@ -58,7 +58,7 @@ export function WhyPage() {
                 so below `sm` they collapse into one compact divided list instead. */}
             <ul className="panel-tint divide-y divide-line overflow-hidden rounded-3xl sm:hidden">
               {STATS.slice(1).map(([icon, title, stat, detail, source, url]) => (
-                <CornerHover as="li" key={title} className="flex items-start gap-3.5 px-5 py-4">
+                <CornerHover as="li" key={title} className="flex items-start gap-3.5 py-4">
                   <span className="tile-icon size-10 shrink-0 rounded-lg">
                     <Icon name={icon} className="size-4" />
                   </span>
@@ -76,7 +76,7 @@ export function WhyPage() {
             <div className="hidden gap-4 sm:grid sm:grid-cols-3">
               {STATS.slice(1).map(([icon, title, stat, detail, source, url]) => (
                 <CornerHover key={title} className="block">
-                  <div className="card hover-lift h-full rounded-2xl p-6">
+                  <div className="h-full border-t border-line-strong pt-5">
                     <span className="tile-icon size-11 rounded-xl">
                       <Icon name={icon} className="size-5" />
                     </span>

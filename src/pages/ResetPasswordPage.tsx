@@ -44,7 +44,7 @@ export function ResetPasswordPage() {
   return (
     <div className="relative">
       <PageBackdrop />
-      <main className="grid-texture grid-shimmer grid min-h-svh place-items-center px-5 py-16">
+      <main className="relative grid min-h-svh place-items-center px-5 py-16">
         <Reveal className="card w-full max-w-md rounded-3xl p-8">
           <h1 className="text-4xl">Choose a new password</h1>
 

@@ -333,13 +333,13 @@ export function ReportForm({ done = '/reports', reporterId = null, demo = false 
           isolate, from the grid texture), so a fixed bar inside it ended up underneath the footer
           when scrolled to the bottom, and Send could not be tapped there. */}
       {!desktop && !matches && createPortal(
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/85 px-4 pt-3 backdrop-blur-xl" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+        <div className="send-bar fixed inset-x-0 z-30 border-t border-line bg-bg/85 px-4 pt-3 backdrop-blur-xl">
           {(error || (attempted && missing.length > 0)) && (
             <p className="mx-auto mb-2 max-w-2xl text-center text-sm font-semibold text-[var(--c-danger)]" role="status">
               {error ?? `${missing.length} ${missing.length === 1 ? 'thing' : 'things'} still needed above`}
             </p>
           )}
-          <button type="button" className="btn btn-primary mx-auto w-full max-w-2xl text-base" disabled={submitting} onClick={(e) => handleSubmit(e as unknown as FormEvent)}>
+          <button type="button" data-tour="send" className="btn btn-primary mx-auto w-full max-w-2xl text-base" disabled={submitting} onClick={(e) => handleSubmit(e as unknown as FormEvent)}>
             {submitting ? 'Checking…' : 'Send report'}
             <Icon name="arrow" />
           </button>
@@ -510,7 +510,7 @@ export function ReportForm({ done = '/reports', reporterId = null, demo = false 
             <SummaryRow label="Photo" value={photo ? 'Added' : 'None yet'} needed={!!shown.photo} onFix={() => goTo('photo')} />
             <SummaryRow label="Location" value={locationText} needed={!!shown.location} onFix={() => goTo('location')} />
           </dl>
-          <button type="button" className="btn btn-primary mt-6 w-full text-base" disabled={submitting || !!matches} onClick={(e) => handleSubmit(e as unknown as FormEvent)}>
+          <button type="button" data-tour="send" className="btn btn-primary mt-6 w-full text-base" disabled={submitting || !!matches} onClick={(e) => handleSubmit(e as unknown as FormEvent)}>
             {submitting ? 'Checking…' : 'Send report'}
             <Icon name="arrow" />
           </button>

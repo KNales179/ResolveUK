@@ -3,62 +3,53 @@
 @source not "../design-sample";
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
-/* ---- Colour tokens, from the Resolve brand kit. Light is Sage Green, dark is Deep Green. ---- */
+/* ---- Colour tokens. The brand kit's light Sage Green scheme is the brand: Clean Green White page,
+   Deep Green text (the logo's R), Sage for lines and fills, Mint Green buttons, plus the gold
+   highlight. The kit's old Deep Green dark scheme is retired; dark mode is "Sage at night": the
+   same brand colours turned down, on a near-black with a slight sage tint. No visitor-picked shades. ---- */
 :root {
   /* The four brand colours, exactly as documented: Sage Green, Mint Green, Soft Olive, Clean Green White. */
   --c-sage-green: #99b788;
   --c-mint-green: #94c690;
   --c-soft-olive: #9ebc85;
   --c-clean-white: #f0f5ec;
+  /* Deep Green: the logo's R and the text colour. */
+  --c-deep-green: #0b3d36;
 
   --c-bg: var(--c-clean-white);
-  --c-surface: var(--c-clean-white);
+  --c-surface: #f9fbf7;
   --c-surface2: #e3ebdc;
-  --c-ink: #0b3d36;
-  --c-soft: #4f5d52;
-  --c-line: #dce5d4;
+  --c-ink: var(--c-deep-green);
+  --c-soft: #4f6b5f;
+  --c-line: #d9e4cf;
+  --c-line-strong: #b4c6a6;
+  /* The edge of an outlined button or icon button: about 3:1 against the page, so it never fades in. */
+  --c-edge: color-mix(in oklab, var(--c-ink) 60%, transparent);
+  /* Markers (the current page's bar, small rules). */
+  --c-brand: var(--c-deep-green);
   --c-accent: var(--c-sage-green);
-  /* The logo's own R colour, kept separate from --c-ink: the brand kit's own Sage Green artwork
-     shows the R in Sage Green itself, not the darker ink/text colour, so the mark gets its own
-     token instead of borrowing the text colour's role. */
-  /* Light mode logo everywhere: the R in the brand's deep green, the leaves in deeper shades of
-     their own greens (the version that sat only in the header before). Plain Sage Green on the
-     light page was too pale and read as washed out. */
-  --c-logo-mark: var(--c-ink);
-  --c-logo-leaf-r: color-mix(in oklab, var(--c-sage-green) 55%, var(--c-ink));
-  --c-logo-leaf-l: color-mix(in oklab, var(--c-soft-olive) 75%, var(--c-ink));
-  /* The second accent, for whatever sits beside the primary one (the logo's second leaf, a
-     secondary tile tint) — now literally Soft Olive, the fourth brand colour, instead of a
-     hand-picked green that wasn't actually in the decided set. */
+  /* The logo: the R in Deep Green, the leaves in deeper shades of their own greens, so the mark
+     never looks washed out on the light page. */
+  --c-logo-mark: var(--c-deep-green);
+  --c-logo-leaf-r: color-mix(in oklab, var(--c-sage-green) 55%, var(--c-deep-green));
+  --c-logo-leaf-l: color-mix(in oklab, var(--c-soft-olive) 75%, var(--c-deep-green));
   --c-accent-display: var(--c-soft-olive);
-  --c-accent-ink: #0b3d36;
-  /* The brand's three greens (Sage, Mint, Olive) are all close, fairly muted mid-greens — fine as
-     quiet tints, but none of them pop enough for a primary button or an active state. Mint Green
-     is the most saturated of the three, so it takes that job instead of a colour outside the
-     decided set. */
+  /* Text on a Mint or Sage fill. */
+  --c-accent-ink: var(--c-deep-green);
+  /* Main buttons and active states: Mint Green, the kit's button colour, with Deep Green text. */
   --c-accent-vivid: var(--c-mint-green);
-  /* The river in the hill scene needs to read as water, not another field — built from the two
-     official colours nearest that feeling (Mint Green cooled down with the page's own white)
-     rather than a separate invented teal. */
   --c-water: color-mix(in oklab, var(--c-mint-green) 65%, var(--c-clean-white));
-  /* 0.85/0.18, not the original 0.72/0.08: against the page's own near-white background (once
-     past the photo-heavy part of a page), that faint a glass tint and border were nearly
-     invisible, so a "card" read as bare text floating on the page instead of sitting on anything. */
-  --c-glass: rgb(255 255 255 / 0.85);
-  --c-glass-line: rgb(11 61 54 / 0.18);
+  --c-glass: rgb(249 251 247 / 0.86);
+  --c-glass-line: rgb(11 61 54 / 0.14);
   --c-shadow: 11 30 26;
-  /* Things sitting INSIDE a card (text fields, choice tiles, icon tiles, tab switchers) get their
-     own surface that differs from the card, never the card's own colour — otherwise they melt
-     into it. Light mode: brighter than the card. Dark mode: darker than the card. */
+  /* Things inside a card (fields, choice tiles, icon tiles, tab switchers) get their own surface,
+     never the card's colour: light mode, brighter than the card; dark mode, darker. */
   --c-field: #ffffff;
   --c-icon-tile: color-mix(in oklab, var(--c-accent) 28%, #ffffff);
   --c-icon-fg: var(--c-ink);
-  /* Honey: the warm highlight beside the greens, used sparingly (about 10% of a page): one word
-     per big heading, big numbers, dates and group badges. Never on buttons, so green keeps
-     meaning "action". --c-honey is for fills, --c-honey-text is the darker shade safe for text. */
+  /* Gold (kept for now): one phrase per big heading, big numbers, dates and group badges. Never on
+     buttons, so green keeps meaning "action". --c-honey for fills, the others for text. */
   --c-honey: #c08a2e;
-  /* Two text shades so light mode never looks brown: a bright golden for big text (headings,
-     big numbers; 3.4:1 on the page, fine for large type) and a warm gold for small text (4.5:1). */
   --c-honey-text: #96660a;
   --c-honey-display: #b07a12;
   --c-honey-soft: #f5e9d2;
@@ -66,41 +57,30 @@
   color-scheme: light;
 }
 
+/* Sage at night: the light brand's own colours in swapped roles. Clean Green White text, Mint
+   buttons with Deep Green text, Sage lines, on a near-black with a slight sage tint. */
 [data-theme="dark"] {
-  /* The four brand colours, exactly as documented: Deep Green, Mint Green, Charcoal, Clean White. */
-  --c-deep-green: #0b3d36;
-  --c-mint-green: #4fd1a0;
-  --c-charcoal: #1f2937;
-  --c-clean-white: #f7faf8;
-  /* The page background itself, not a brand colour on its own — deep-green mixed mostly with
-     black, dark but still clearly green, rather than deep-green on its own (which still read as
-     "green" enough that panels, text and the hill illustration all blended into one
-     undifferentiated green surface instead of sitting visibly on top of a dark backdrop). */
-  --c-near-black-green: color-mix(in oklab, black 55%, var(--c-deep-green));
-
-  --c-bg: var(--c-near-black-green);
-  --c-surface: #0f443c;
-  --c-surface2: #15423a;
+  --c-bg: #121813;
+  --c-surface: #1a221b;
+  --c-surface2: #222b23;
   --c-ink: var(--c-clean-white);
-  --c-soft: #9cc2b5;
-  --c-line: #1e5349;
+  --c-soft: #a9b8a6;
+  --c-line: #2b362c;
+  --c-line-strong: #455244;
+  --c-brand: var(--c-mint-green);
   --c-accent: var(--c-mint-green);
-  /* The brand kit's Deep Green logo art sits on a light backing — against this theme's near-black
-     page, literal Deep Green would be almost invisible, so the mark uses Clean White instead, the
-     Deep Green scheme's own lightest colour, to stay the same kind of "bright, legible mark on a
-     dark backing" rather than reproducing a hex that would vanish here. */
   --c-logo-mark: var(--c-clean-white);
   --c-logo-leaf-r: var(--c-mint-green);
-  --c-logo-leaf-l: color-mix(in oklab, var(--c-deep-green) 40%, var(--c-mint-green));
-  --c-accent-display: color-mix(in oklab, var(--c-deep-green) 40%, var(--c-mint-green));
+  --c-logo-leaf-l: var(--c-sage-green);
+  --c-accent-display: var(--c-sage-green);
   --c-accent-ink: var(--c-deep-green);
-  --c-accent-vivid: var(--c-accent);
-  --c-water: color-mix(in oklab, var(--c-mint-green) 55%, var(--c-charcoal));
-  --c-glass: rgb(11 61 54 / 0.6);
-  --c-glass-line: rgb(247 250 248 / 0.1);
+  --c-accent-vivid: var(--c-mint-green);
+  --c-water: color-mix(in oklab, var(--c-mint-green) 55%, #121813);
+  --c-glass: rgb(26 34 27 / 0.72);
+  --c-glass-line: rgb(240 245 236 / 0.1);
   --c-shadow: 0 0 0;
-  --c-field: color-mix(in oklab, var(--c-near-black-green) 75%, var(--c-deep-green));
-  --c-icon-tile: color-mix(in oklab, var(--c-mint-green) 20%, var(--c-near-black-green));
+  --c-field: #0e130f;
+  --c-icon-tile: color-mix(in oklab, var(--c-mint-green) 18%, #121813);
   --c-icon-fg: var(--c-mint-green);
   --c-honey: #e3b25c;
   --c-honey-text: #e8bd6e;
@@ -111,12 +91,10 @@
 }
 
 @theme inline {
-  /* Temporary try: Hanken Grotesk in place of Plus Jakarta Sans — the actual HK Grotesk isn't
-     freely redistributable (paid licence from Hanken Design Co), so this is its official free,
-     open-licensed descendant from the same foundry, visually very close. Revert to
-     "Plus Jakarta Sans Variable" to go back. */
+  /* Text: Hanken Grotesk. Headings and the wordmark: Montserrat, the brand kit's geometric sans.
+     (The heading face keeps the name --font-serif, so the existing font-serif classes follow it.) */
   --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
-  --font-serif: "Newsreader Variable", Georgia, "Times New Roman", serif;
+  --font-serif: "Montserrat Variable", "Montserrat", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
   --radius-xl: 0.75rem;
   --radius-2xl: 0.875rem;
   --radius-3xl: 1.125rem;
@@ -126,6 +104,7 @@
   --color-ink: var(--c-ink);
   --color-soft: var(--c-soft);
   --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
   --color-accent: var(--c-accent);
   --color-accent-display: var(--c-accent-display);
   --color-accent-ink: var(--c-accent-ink);
@@ -143,10 +122,8 @@
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in oklab, var(--c-accent) 55%, transparent) transparent;
+    scrollbar-color: color-mix(in oklab, var(--c-ink) 28%, transparent) transparent;
   }
-  /* Lenis drives its own smooth scroll (on the homepage only) and the two implementations fight otherwise. */
-  html.lenis { scroll-behavior: auto; }
   body {
     background: var(--c-bg);
     color: var(--c-ink);
@@ -160,9 +137,9 @@
   @supports not (scrollbar-width: thin) {
     ::-webkit-scrollbar { width: 10px; height: 10px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--c-accent) 55%, transparent); border-radius: 999px; border: 3px solid transparent; background-clip: content-box; }
+    ::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--c-ink) 28%, transparent); border-radius: 999px; border: 3px solid transparent; background-clip: content-box; }
   }
-  h1, h2 { font-family: var(--font-serif); font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; }
+  h1, h2 { font-family: var(--font-serif); font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
   h3 { text-wrap: balance; }
   p { text-wrap: pretty; }
   button, input, textarea, select { font: inherit; color: inherit; }
@@ -172,6 +149,14 @@
 
 /* ---- Components ---- */
 @layer components {
+  /* Headings set in the heading face without their own weight (font-serif) are semibold. */
+  .font-serif { font-weight: 600; letter-spacing: -0.01em; }
+
+  /* The wordmark, as in the brand kit: RESOLVE in Montserrat capitals, widely spaced, with the
+     tagline in small spaced capitals where there is room. */
+  .wordmark { font-family: var(--font-serif); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; line-height: 1; color: var(--c-ink); white-space: nowrap; }
+  .wordmark-tag { font-family: var(--font-serif); font-weight: 600; font-size: 0.58rem; letter-spacing: 0.26em; text-transform: uppercase; color: var(--c-soft); white-space: nowrap; }
+
   .glass {
     background: var(--c-glass);
     border: 1px solid var(--c-glass-line);
@@ -180,17 +165,18 @@
   }
 
   .card {
-    background: color-mix(in oklab, var(--c-surface) 92%, transparent);
+    background: var(--c-surface);
     border: 1px solid var(--c-line);
     box-shadow: 0 1px 2px rgb(var(--c-shadow) / 0.05);
   }
 
-  .eyebrow { display: flex; align-items: center; gap: 0.75rem; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--c-honey-text); }
-  .eyebrow::before { content: ""; width: 1.75rem; height: 2px; border-radius: 1px; background: var(--c-honey); }
+  /* A section label: quiet text with a small honey dot, not a shouting uppercase line. */
+  .eyebrow { display: flex; align-items: center; gap: 0.6rem; font-size: 0.875rem; font-weight: 600; letter-spacing: 0.01em; color: var(--c-soft); }
+  .eyebrow::before { content: ""; width: 0.45rem; height: 0.45rem; border-radius: 999px; background: var(--c-honey); flex-shrink: 0; }
 
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
-    border-radius: 0.65rem; padding: 0.8rem 1.4rem; font-weight: 600;
+    border-radius: 999px; padding: 0.8rem 1.5rem; font-weight: 600;
     transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
     user-select: none; white-space: nowrap;
   }
@@ -198,12 +184,12 @@
   .btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn-primary { color: var(--c-accent-ink); background: var(--c-accent-vivid); }
   .btn-primary:hover { filter: brightness(1.07); }
-  .btn-ghost { border: 1px solid color-mix(in oklab, var(--c-ink) 22%, var(--c-line)); background: transparent; }
+  .btn-ghost { border: 1px solid var(--c-edge); background: transparent; }
   .btn-ghost:hover { border-color: var(--c-ink); }
   .btn-sm { padding: 0.55rem 1rem; font-size: 0.875rem; }
   .icon-btn {
     display: inline-flex; align-items: center; justify-content: center; width: 2.6rem; height: 2.6rem;
-    border-radius: 0.65rem; border: 1px solid var(--c-line); background: transparent; transition: border-color 0.2s, transform 0.15s;
+    border-radius: 0.65rem; border: 1px solid var(--c-edge); background: transparent; transition: border-color 0.2s, transform 0.15s;
   }
   .icon-btn:hover { border-color: var(--c-ink); }
   .icon-btn:active { transform: scale(0.94); }
@@ -211,7 +197,7 @@
   /* Text fields: nothing here is the browser's default look. */
   .input {
     width: 100%; appearance: none; -webkit-appearance: none; border-radius: 0.65rem;
-    border: 1px solid color-mix(in oklab, var(--c-ink) 14%, var(--c-line)); background: var(--c-field);
+    border: 1px solid color-mix(in oklab, var(--c-ink) 45%, transparent); background: var(--c-field);
     padding: 0.85rem 1rem; color: var(--c-ink); outline: none; transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
   }
   .input::placeholder { color: color-mix(in oklab, var(--c-soft) 70%, transparent); }
@@ -235,7 +221,7 @@
   .dd-opt { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; text-align: left; border-radius: 0.5rem; padding: 0.6rem 0.8rem; font-size: 0.925rem; }
   .dd-opt:hover, .dd-opt:focus-visible { background: var(--c-surface2); }
   .dd-opt[aria-selected="true"] { color: var(--c-accent); font-weight: 700; }
-  .dd-opt[aria-current="page"] { font-weight: 700; background: color-mix(in oklab, var(--c-accent-vivid) 22%, transparent); box-shadow: inset 3px 0 0 var(--c-accent-vivid); }
+  .dd-opt[aria-current="page"] { font-weight: 700; background: var(--c-surface2); box-shadow: inset 3px 0 0 var(--c-brand); }
   .dd-opt .dd-check { opacity: 0; }
   .dd-opt[aria-selected="true"] .dd-check { opacity: 1; }
 
@@ -297,23 +283,6 @@
   mask-image: linear-gradient(to right, transparent 0%, transparent 40%, black 95%), linear-gradient(to bottom, black 70%, transparent 100%);
   mask-composite: intersect;
 }
-/* A tall, portrait photo instead of a wide landscape one stretched to fill a tall backdrop, sized
-   by width and repeated down the page rather than forced to cover the full scroll height (which
-   would zoom it in). Shared by both themes for now — dark mode gets its own photo later. */
-.page-bg { background-image: image-set(url(/img/longimg-768.avif) type("image/avif"), url(/img/longimg-768.webp) type("image/webp")); background-size: 100% auto; background-position: top center; background-repeat: repeat-y; }
-[data-theme="dark"] .page-bg { background-image: image-set(url(/img/longimg-768.avif) type("image/avif"), url(/img/longimg-768.webp) type("image/webp")); }
-/* The photo itself also fades out downward, so its bottom edge never shows as a hard line. */
-.page-bg-fade { background-size: cover; background-position: center top; background-repeat: no-repeat;
-  -webkit-mask-image: linear-gradient(to bottom, black 45%, transparent 100%); mask-image: linear-gradient(to bottom, black 45%, transparent 100%); }
-
-/* Both photos are built for a wide viewport: the hero's mask reveals a horizontal band next to
-   the card stack (on a narrow, tall mobile screen that band becomes an odd full-height vertical
-   stripe instead), and the long page-bg tiled at 100% width shows a tight, busy crop of foliage
-   detail once that width is a phone's. Below tablet width the long page photo drops out to the
-   plain page colour; the hero photo changes direction instead (below). */
-@media (max-width: 767px) {
-  .page-bg { display: none; }
-}
 
 /* Phones, and tablets held upright (below the width where the hero splits into two columns): the
    card stack sits under the headline there, so the hero photo rises from below instead, behind
@@ -349,48 +318,20 @@
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @keyframes shimmer { to { background-position: -200% 0; } }
 .rise { animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-/* Sections fade up as they scroll into view. Only when a script confirms it is running, so content is never hidden by default. */
-.js .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.js .reveal.in { opacity: 1; transform: none; }
 .cv { content-visibility: auto; contain-intrinsic-size: auto 720px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
-/* The theme toggle's circular reveal: suppress the browser's own cross-fade on the root so only the
-   clip-path circle grown from the clicked button (see toggleTheme) is visible. Page-to-page
-   navigation is a separate GSAP crossfade (see PageTransition.tsx), not a view transition. */
-/* Light/dark switch (lib/theme.ts): the browser's own crossfade, kept short and soft. */
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.32s; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
+/* Light/dark switch (lib/theme.ts): no crossfade; the new theme is revealed by a circle growing from
+   the button, drawn on top of the old one. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 2; }
 /* The sun/moon icon arriving after a switch: a small turn and settle. */
 @keyframes theme-icon-in { from { rotate: -70deg; scale: 0.55; opacity: 0; } }
 .theme-switching .icon-btn[aria-label*="light"] svg { animation: theme-icon-in 0.42s var(--ease-spring); }
 
-/* Colour on the homepage is a zoned, solid panel next to plain ground — never a gradient wash
-   across a whole section. Light mode stays mostly white/plain; dark mode's plain ground is already
-   the brand's deep green, so it needs no extra colour layered on top. */
-/* A shadow, not just a fill colour, so the panel's own edge still reads when the hills behind it
-   (see HillsScene.tsx) happen to use this same accent colour for one of their bands — without it,
-   a same-colour hill butting up against the panel leaves no visible boundary at all. */
-/* Solid: when see-through, the hill scene's trees and river showed through as smudges behind the
-   panel's text. */
-.accent-panel { background: var(--c-accent); color: var(--c-accent-ink); box-shadow: 0 1px 3px rgb(var(--c-shadow) / 0.16), 0 10px 26px -14px rgb(var(--c-shadow) / 0.4); }
 
-/* A half-opaque backing for content blocks that sit directly on the hills/photo with no card of
-   their own (the step list, the "what you can report" list, the journey timeline, every page's
-   intro). A dark per-letter text-shadow used to carry the contrast instead, but it stacked badly
-   wherever a block like this already had its own background, and even bare it read as a stray
-   dark smudge behind every word — contrast belongs to the container (this background, this
-   border), never to the text itself. */
-/* 88%, not 50%: at 50% in light mode this was nearly the same pale tone as the page itself once
-   past the photo-heavy part of the hill scene, so the card edge all but disappeared and the text
-   on it read as floating on bare background instead of sitting on a card. The box-shadow gives it
-   real depth too, matching .card, instead of relying on the (quite faint) border alone. */
-.panel-tint { background: color-mix(in oklab, var(--c-surface) 88%, transparent); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); border: 1px solid var(--c-glass-line); box-shadow: 0 1px 2px rgb(var(--c-shadow) / 0.05), 0 10px 24px -16px rgb(var(--c-shadow) / 0.35); }
-/* In dark mode, the deep bluish-charcoal card tone (already used for the hero's "Sample" tag etc.)
-   reads better here than a green-on-green mix of the panel against the hill scene behind it —
-   already opaque enough there, so it keeps its own lower percentage rather than jumping to 88%. */
-[data-theme="dark"] .panel-tint { background: color-mix(in oklab, var(--c-charcoal) 55%, transparent); }
 
 /* Three distinct identities for the hero's stacked sample cards, so they read as a stack of
    different cards rather than near-identical shapes blending into the page background. */
@@ -398,88 +339,34 @@
 .stack-tint-2 { background: color-mix(in oklab, var(--c-soft) 45%, var(--c-surface)); }
 .stack-tint-3 { background: color-mix(in oklab, var(--c-accent-display) 55%, var(--c-surface)); }
 
-.accent-panel .eyebrow { color: #f0c674; }
-/* An icon tile on a green panel: the default accent-coloured icon would vanish into the panel. */
-.accent-panel .tile-icon { color: var(--c-accent-ink); background: color-mix(in oklab, var(--c-accent-ink) 12%, transparent); }
-.accent-panel .eyebrow::before { background: #e3b25c; }
+/* ---- Open page: text sits on the page, grouped by space and hairline rules. Only things you can
+   open (a report, a photo, a form) keep a frame. The old boxes (big green intro panels, glass and
+   tinted panels) now sit on the page like any other text, lined up with the rest of it, with a
+   rule above where a box used to separate them. ---- */
+.accent-panel { background: none; color: inherit; box-shadow: none; border-radius: 0; padding-inline: 0 !important; }
+.panel-tint, .glass-panel, .story-glass, .panel-neutral, .stand-panel {
+  position: relative; background: none; border: 0; border-top: 1px solid var(--c-line); border-radius: 0; box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none; padding-inline: 0 !important;
+}
+/* A note worth stopping on: a honey rule at its left, nothing else. */
+.note-rule { border-left: 2px solid var(--c-honey); padding-left: 1.25rem; }
 
-/* ---- One consistent treatment for every section below the hero: the plain grid
-   (.grid-texture), the cursor shimmer on top of that (.grid-shimmer), and one continuous hill
-   scene running behind all of them (.hills-layer, see HillsScene.tsx) carrying each section's
-   own colour identity as a smooth transition rather than a hard per-section tint. ---- */
 
-/* Static corner brackets framing a card, always on, not just on hover — a small "specimen"
-   flourish instead of a plain rounded rectangle. */
-.static-corners { position: relative; }
-.sc-corner { position: absolute; width: 22px; height: 22px; border-color: var(--c-accent); opacity: 0.55; pointer-events: none; }
-.sc-tl { top: -11px; left: -11px; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 0.5rem; }
-.sc-tr { top: -11px; right: -11px; border-top: 2px solid; border-right: 2px solid; border-top-right-radius: 0.5rem; }
-.sc-bl { bottom: -11px; left: -11px; border-bottom: 2px solid; border-left: 2px solid; border-bottom-left-radius: 0.5rem; }
-.sc-br { bottom: -11px; right: -11px; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 0.5rem; }
-
-/* "What you can report": photos scattered like prints on a desk, not a strict grid — a thick
-   print-style border, a resting tilt, straightening and lifting on hover. */
-.photo-print { background: var(--c-surface); border: 6px solid var(--c-surface); box-shadow: 0 12px 30px -10px rgb(var(--c-shadow) / 0.45); transition: rotate 0.35s ease, scale 0.35s ease, box-shadow 0.35s ease; }
-.photo-print:hover { rotate: 0deg; scale: 1.03; box-shadow: 0 20px 40px -12px rgb(var(--c-shadow) / 0.55); }
 
 /* "The journey": a connecting rail behind the stage numbers, each one a filled circle sitting
    on the line, instead of plain numerals — reads as a route rather than a list. */
 .timeline-rail { position: relative; }
-.timeline-rail::before { content: ''; position: absolute; top: 1.125rem; left: 0; right: 0; height: 2px; background: var(--c-line); }
-.timeline-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: var(--c-accent-vivid); color: var(--c-accent-ink); font-family: var(--font-serif); font-size: 1.1rem; }
+/* The line joining the stages only where they sit in one row. */
+@media (min-width: 1024px) { .timeline-rail::before { content: ''; position: absolute; top: 1.125rem; left: 0; right: 0; height: 1px; background: var(--c-line-strong); } }
+.timeline-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: var(--c-bg); color: var(--c-ink); border: 1px solid var(--c-line-strong); font-family: var(--font-serif); font-size: 1.1rem; }
 
-/* The nav bar: the same vivid green as the primary button, in light mode. Dark mode already
-   reads green off --c-bg, so it keeps that. Mixed with transparent (not just a solid fill) in
-   both themes, so the blur behind it actually shows scrolled content through, same as dark mode. */
-.site-header { background: color-mix(in oklab, color-mix(in oklab, var(--c-accent-vivid) 50%, var(--c-bg)) 80%, transparent); backdrop-filter: blur(20px) saturate(140%); -webkit-backdrop-filter: blur(20px) saturate(140%); }
-[data-theme="dark"] .site-header { background: color-mix(in oklab, var(--c-bg) 80%, transparent); }
-/* The light header is a green wash, the same family as the logo's sage R and leaves, so the logo
-   disappeared into it. Inside the light header only, the R takes the brand's deep green and the
-   leaves deeper shades of their own greens; everywhere else the logo keeps its brand colours. */
-/* Sage Green is a fill colour: as text on the light page, cards and panels it is too pale to read
-   (about 2:1). Accent-coloured text in light mode uses a deeper shade of the same green instead. */
-:root:not([data-theme="dark"]) .text-accent { color: color-mix(in oklab, var(--c-sage-green) 40%, var(--c-ink)); }
-:root:not([data-theme="dark"]) .site-header,
-:root:not([data-theme="dark"]) .stand-panel {
-  --c-logo-mark: var(--c-ink);
-  --c-logo-leaf-r: color-mix(in oklab, var(--c-sage-green) 55%, var(--c-ink));
-  --c-logo-leaf-l: color-mix(in oklab, var(--c-soft-olive) 75%, var(--c-ink));
-}
 
-/* "Where it stands": frosted glass panels, instead of a solid colour fill — reuses the same
-   glass tokens the nav bar already uses, so it still feels native to the site. */
-.glass-panel { background: var(--c-glass); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); border: 1px solid var(--c-glass-line); box-shadow: 0 1px 2px rgb(var(--c-shadow) / 0.05), 0 10px 24px -16px rgb(var(--c-shadow) / 0.35); }
-/* In dark mode, the same deep bluish-charcoal as .panel-tint — kept separate from --c-glass
-   itself, which the nav bar and map attribution still use their own green-tinted version of. */
-[data-theme="dark"] .glass-panel { background: color-mix(in oklab, var(--c-charcoal) 55%, transparent); }
+/* The nav bar: the page colour, slightly see-through, with a hairline under it (no green wash). */
+.site-header { background: color-mix(in oklab, var(--c-bg) 86%, transparent); backdrop-filter: blur(16px) saturate(120%); -webkit-backdrop-filter: blur(16px) saturate(120%); }
+/* Sage Green is a fill colour, too pale for text on the light page: accent text uses the main button's green. */
+:root:not([data-theme="dark"]) .text-accent { color: var(--c-deep-green); }
 
-/* The base grid, used on every section below the hero. `background-attachment: fixed` ties the
-   pattern to the viewport instead of to each section's own box, so the 40px cells line up
-   continuously across every section boundary rather than each section starting its own grid
-   from (0,0) and drifting out of phase with its neighbours. */
-/* ---- Site backgrounds (see Backdrop.tsx; picked from the "Resolve Backdrops" samples) ---- */
-.site-backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.site-backdrop canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* Homepage: contour lines, softened with a slight blur. */
-.backdrop-contours { filter: blur(1.2px); }
-/* Every other page: soft colour fields drifting very slowly, with leaf shadows swaying on top. */
-.backdrop-mesh { position: absolute; inset: -10%; filter: blur(40px); animation: bd-drift 48s ease-in-out infinite alternate; }
-.backdrop-leaves { filter: blur(8px); transform-origin: 100% 0; animation: bd-sway 11s ease-in-out infinite alternate; }
-@keyframes bd-drift { to { transform: translate3d(-3%, 2%, 0) scale(1.05); } }
-@keyframes bd-sway { from { transform: rotate(-0.7deg) translateX(-6px); } to { transform: rotate(0.7deg) translateX(6px); } }
-/* Fine film grain over the backgrounds, so flat colour reads as a surface. */
-.site-grain { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.04;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.2 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
-[data-theme="dark"] .site-grain { opacity: 0.06; }
-/* Navbar and footer: the leaf-vein pattern (drawn per theme by VeinsSync), over their own
-   see-through backgrounds. */
-.site-header::before, .site-footer::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background-image: var(--veins, none); background-repeat: no-repeat; background-size: 1600px auto;
-}
-.site-header::before { background-position: center top; }
-.site-footer { position: relative; isolation: isolate; }
-.site-footer::before { background-position: center bottom; }
+
 /* Homepage closing panel: the landscape photo toned to the brand green (the overlay is a separate
    layer, .cta-tone, because a filter on the photo would also grey out a tint drawn inside it). */
 .cta-bg { filter: grayscale(1) contrast(1.05) brightness(1.08); }
@@ -487,170 +374,31 @@
 .cta-tone { background: #7fae6e; mix-blend-mode: multiply; opacity: 0.85; }
 [data-theme="dark"] .cta-tone { background: #2f8a5c; opacity: 0.75; }
 
-/* The old 40px line grid and its cursor shimmer are switched off: the new backgrounds replace them.
-   (Delete these three lines to bring the grid back.) */
-.grid-texture::before, .grid-shimmer::after, .shimmer-grid::before { content: none !important; }
-
-.grid-texture { position: relative; isolation: isolate; }
-.grid-texture::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background-image:
-    linear-gradient(color-mix(in oklab, var(--c-ink) 3%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in oklab, var(--c-ink) 3%, transparent) 1px, transparent 1px);
-  background-size: 40px 40px;
-  background-attachment: fixed;
-}
-
-/* The shimmer: only the grid LINES near the cursor brighten, nothing else — not a soft glow blob
-   over the whole area. A second grid layer, in the accent colour, masked down to a small circle
-   around the cursor's position *local to this element*. It shares the same `background-attachment:
-   fixed` as the dim base grid in `.grid-texture::before`, so the two stay on the same viewport-wide
-   set of lines — the mask (built from the local cursor position) just carves the small spotlight
-   out of that shared pattern, rather than each needing its own matching offset. */
-.grid-shimmer::after {
-  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background-image:
-    linear-gradient(color-mix(in oklab, var(--c-accent) 75%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in oklab, var(--c-accent) 75%, transparent) 1px, transparent 1px);
-  background-size: 40px 40px;
-  background-attachment: fixed;
-  -webkit-mask-image: radial-gradient(circle 150px at var(--spot-x, -999px) var(--spot-y, -999px), black 0%, transparent 100%);
-  mask-image: radial-gradient(circle 150px at var(--spot-x, -999px) var(--spot-y, -999px), black 0%, transparent 100%);
-}
-
-/* The hills: one low, continuous illustration running behind every section from "How it works"
-   to the closing CTA (see HillsScene.tsx) — a single <canvas> spanning the whole scene, coloured
-   with full-strength accent tones that blend smoothly from section to section, never the diluted
-   tint a section's own background would otherwise use, so the hills never blend into the ground
-   they sit on. */
-.hills-layer { position: absolute; inset: 0; z-index: -1; pointer-events: none; display: block; width: 100%; height: 100%; }
-/* Near and far bands of hills alternate down the page. Light mode needs a little more strength to
-   read on near-white; dark mode's mint is already bright against the near-black ground. */
-.hill-far { fill-opacity: 0.15; }
-.hill-near { fill-opacity: 0.27; }
-[data-theme="dark"] .hill-far { fill-opacity: 0.13; }
-[data-theme="dark"] .hill-near { fill-opacity: 0.21; }
-
-/* Hero: the same fine line grid as every other section, confined to the empty text side so it
-   doesn't fight the photo. No sweep/shimmer — grid only. */
-/* No position here: this sits on .hero-motion-bg, which already needs the Tailwind `absolute`
-   utility it's given in JSX — setting position here would silently override that (same
-   specificity, later in the cascade) and collapse the whole layer, photo included. */
-.shimmer-grid { isolation: isolate; }
-.shimmer-grid::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background-image:
-    linear-gradient(color-mix(in oklab, var(--c-ink) 3%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in oklab, var(--c-ink) 3%, transparent) 1px, transparent 1px);
-  background-size: 40px 40px;
-  -webkit-mask-image: linear-gradient(to right, black 0%, black 48%, transparent 68%);
-  mask-image: linear-gradient(to right, black 0%, black 48%, transparent 68%);
-}
 
 /* Main nav links: a sliding underline on hover, plus a permanent one for the active page. */
 .nav-link { position: relative; }
 /* Phone menu rows. The page you are on is marked three ways, so it reads at a glance in either
-   theme: a green bar at its left edge, a soft green tint and a small "You're here" label. */
+   theme: a green bar at its left edge, a grey tint and a small "You're here" label. */
 .menu-link { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; border-radius: 0.6rem; padding: 0.75rem 1rem; transition: background-color 0.2s ease; }
 .menu-link:hover { background: var(--c-surface2); }
-.menu-link[aria-current="page"] { background: color-mix(in oklab, var(--c-accent-vivid) 45%, var(--c-bg)); box-shadow: inset 4px 0 0 var(--c-accent-ink); }
-[data-theme="dark"] .menu-link[aria-current="page"] { background: color-mix(in oklab, var(--c-accent-vivid) 18%, var(--c-bg)); box-shadow: inset 3px 0 0 var(--c-accent-vivid); }
+.menu-link[aria-current="page"] { font-weight: 700; background: var(--c-surface2); box-shadow: inset 4px 0 0 var(--c-brand); }
 .menu-here { flex-shrink: 0; border-radius: 999px; padding: 0.2rem 0.6rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em; background: var(--c-accent-vivid); color: var(--c-accent-ink); }
-:root:not([data-theme="dark"]) .menu-here { background: #1f6b4f; color: #f3f7f2; }
+:root:not([data-theme="dark"]) .menu-here { background: var(--c-deep-green); color: var(--c-clean-white); }
 .nav-link::after {
   content: ''; position: absolute; left: 14px; right: 14px; bottom: 3px; height: 2px; border-radius: 1px;
   background: var(--c-accent); transform: scaleX(0); transform-origin: center; transition: transform 0.25s ease;
 }
 .nav-link:hover::after, .nav-link-active::after { transform: scaleX(1); }
 
-/* Small hover polish shared across homepage cards/rows/links. */
-.hover-lift { transition: transform 0.25s ease, box-shadow 0.25s ease; }
-.hover-lift:hover { transform: translateY(-4px); }
 .link-nudge { display: inline-flex; align-items: center; gap: 0.375rem; }
 .link-nudge svg { transition: transform 0.2s ease; }
 .link-nudge:hover svg { transform: translateX(3px); }
 
-/* A real hover: a tinted background plus four corner brackets sliding in from outside the row,
-   framing it. Used on list rows across the homepage so hovering actually reads as interactive.
-   --ch-color/--ch-tint let a row sitting on a coloured (.accent-panel) surface swap in a colour
-   that still shows up, instead of accent-coloured brackets vanishing onto an accent background. */
-.corner-hover {
-  position: relative; border-radius: 0.85rem; transition: background-color 0.25s ease;
-  --ch-color: var(--c-accent); --ch-tint: color-mix(in oklab, var(--c-accent) 14%, transparent);
-}
-.accent-panel .corner-hover { --ch-color: var(--c-accent-ink); --ch-tint: color-mix(in oklab, var(--c-accent-ink) 16%, transparent); }
-/* The tint is laid over the element's own background (background-image), never in place of it:
-   replacing it made solid cards turn see-through on hover. */
-.corner-hover:hover, .corner-hover:focus-within { background-image: linear-gradient(var(--ch-tint), var(--ch-tint)); }
-.ch-corner { position: absolute; width: 18px; height: 18px; border-color: var(--ch-color); border-style: solid; border-width: 0; opacity: 0; transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none; }
-/* The brackets sit just outside the row's edge (never inside it, where they read as a square
-   drawn over the content), sliding outward into place. */
-.ch-tl { top: -5px; left: -5px; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 0.5rem; transform: translate(6px, 6px); }
-.ch-tr { top: -5px; right: -5px; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 0.5rem; transform: translate(-6px, 6px); }
-.ch-bl { bottom: -5px; left: -5px; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 0.5rem; transform: translate(6px, -6px); }
-.ch-br { bottom: -5px; right: -5px; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 0.5rem; transform: translate(-6px, -6px); }
-.corner-hover:hover .ch-corner, .corner-hover:focus-within .ch-corner { opacity: 1; transform: translate(0, 0); }
 
-/* ---- Automatic corner-bracket hover for every link and button, site-wide — the same bracket
-   language as .corner-hover above, without needing every single usage wrapped in it by hand.
-   Drawn as 8 solid-colour gradient layers on one ::after (2 per corner: a short horizontal leg and
-   a short vertical leg meeting at a 2px inset), since a pseudo-element can only sit in one place,
-   not four. Skipped on an element that already opts into the richer, hand-wrapped .corner-hover
-   (its own 4 real spans do this already, with a little slide-in motion .ch-corner does on its
-   own), and `position: relative` is only added to an element that is not itself already
-   `absolute`/`fixed`/`sticky` via a utility class — forcing `relative` on one of those would
-   silently break its own placement (e.g. PasswordField's show/hide toggle, `absolute inset-y-0
-   right-0` inside its field). ---- */
+/* Links and buttons are a positioning box for anything placed inside them (a badge on a button),
+   unless a utility already places them (absolute, fixed, sticky). */
 a:not(.absolute):not(.fixed):not(.sticky):not(.maplibregl-marker), button:not(.absolute):not(.fixed):not(.sticky):not(.maplibregl-marker), label.tile, label.dropzone { position: relative; }
-a::after, button::after, label.tile::after, label.dropzone::after {
-  /* inset: -5px puts the brackets just outside the element's edge, framing it, rather than
-     inside it, where on a small or round control they drew a square over the content. */
-  content: ''; position: absolute; inset: -5px; pointer-events: none;
-  opacity: 0; transition: opacity 0.25s ease;
-  background-repeat: no-repeat;
-  background-size: 10px 2px, 2px 10px, 10px 2px, 2px 10px, 10px 2px, 2px 10px, 10px 2px, 2px 10px;
-  background-position:
-    top left, top left,
-    top right, top right,
-    bottom right, bottom right,
-    bottom left, bottom left;
-  background-image:
-    linear-gradient(var(--ch-color, var(--c-accent)), var(--ch-color, var(--c-accent))),
-    linear-gradient(var(--ch-color, var(--c-accent)), var(--ch-color, var(--c-accent))),
-    linear-gradient(var(--ch-color, var(--c-accent)), var(--ch-color, var(--c-accent))),
-    linear-gradient(var(--ch-color, var(--c-accent)), var(--ch-color, var(--c-accent))),
-    linear-gradient(var(--ch-color, var(--c-accent)), var(--ch-color, var(--c-accent))),
-    linear-gradient(var(--ch-color, var(--c-accent)), var(--ch-color, var(--c-accent))),
-    linear-gradient(var(--ch-color, var(--c-accent)), var(--ch-color, var(--c-accent))),
-    linear-gradient(var(--ch-color, var(--c-accent)), var(--ch-color, var(--c-accent)));
-}
-a:hover::after, a:focus-visible::after, button:hover::after, button:focus-visible::after,
-label.tile:hover::after, label.tile:focus-within::after, label.dropzone:hover::after, label.dropzone:focus-within::after { opacity: 1; }
-.corner-hover a::after, .corner-hover button::after, a.corner-hover::after, button.corner-hover::after { content: none; }
-/* Round controls (the background-shade swatches) get a soft highlight ring instead of brackets:
-   square corners around a circle never sit right. */
-.hover-ring::after { content: none !important; }
-.hover-ring { transition: transform 0.2s ease, box-shadow 0.2s ease; }
-.hover-ring:hover, .hover-ring:focus-visible { box-shadow: 0 0 0 3px var(--c-bg), 0 0 0 6px color-mix(in oklab, var(--c-accent-vivid) 70%, transparent); }
 
-/* Anything sitting on a solid accent panel takes the panel's ink colour instead of the accent,
-   which would vanish into it: the logo, and the hover brackets of buttons and links. */
-.accent-panel {
-  --ch-color: var(--c-accent-ink);
-  --c-logo-mark: var(--c-accent-ink);
-  --c-logo-leaf-r: color-mix(in oklab, var(--c-accent-ink) 72%, var(--c-accent));
-  --c-logo-leaf-l: color-mix(in oklab, var(--c-accent-ink) 50%, var(--c-accent));
-}
-/* Dark mode: the panel was bright mint with dark text, which washed out the honey highlight.
-   It is now the brand's mid green with light text: still clearly a green panel, not as loud,
-   and honey reads on it. Everything inside follows through the two tokens redefined here. */
-/* Light mode now matches: the light sage panel could not carry honey text at all (no gold is
-   readable on it), so both themes use the brand's mid green with light text, and honey is plain
-   golden text on it, the same as dark mode. */
-.accent-panel { --c-accent: #1f6b4f; --c-accent-ink: #eef4f0; }
-.accent-panel .btn-ink,
-.accent-panel .btn-primary { background: #4fd1a0; color: #06231c; }
-.accent-panel .hl { color: #f0c674; }
 /* Homepage fly-tipping chart. Bar greens checked with the dataviz palette validator: in the
    lightness band, not greyish, and at least 3:1 against the panel in each theme. */
 :root { --c-chart-bar: #24804f; --c-chart-grid: color-mix(in oklab, var(--c-ink) 12%, transparent); }
@@ -685,30 +433,9 @@ label.tile:hover::after, label.tile:focus-within::after, label.dropzone:hover::a
 .field-error { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; font-weight: 600; color: var(--c-danger); }
 .input[aria-invalid="true"] { border-color: var(--c-danger); }
 
-/* "Where it stands" closing panel on About: a calm, lightly tinted panel rather than a full-strength
-   accent fill (the dark-mode mint was too bright as a large block). In light mode the main button is
-   deep ink, since the mint button would blend into the sage tint. */
-.stand-panel { background: color-mix(in oklab, var(--c-accent) 20%, var(--c-surface)); border: 1px solid color-mix(in oklab, var(--c-accent) 45%, var(--c-line)); box-shadow: 0 18px 40px -24px rgb(var(--c-shadow) / 0.35); }
-[data-theme="dark"] .stand-panel { background: color-mix(in oklab, var(--c-accent) 9%, var(--c-surface)); border-color: color-mix(in oklab, var(--c-accent) 30%, transparent); }
-:root:not([data-theme="dark"]) .stand-panel .btn-primary,
-:root:not([data-theme="dark"]) .site-header .btn-primary { background: var(--c-accent-ink); color: var(--c-clean-white); }
 
 /* Buttons for an accent panel: deep ink, never the accent itself on an accent background. */
-.btn-ink { background: var(--c-accent-ink); color: var(--c-clean-white); }
-.btn-ink:hover { filter: brightness(1.25); }
-.btn-ink-ghost { border: 1.5px solid var(--c-accent-ink); color: var(--c-accent-ink); background: transparent; }
-.btn-ink-ghost:hover { background: color-mix(in oklab, var(--c-accent-ink) 12%, transparent); }
 
-/* ---- About page (purpose / mission / vision, devices), adapted from the Fico landing page ---- */
-.story-glass {
-  position: relative; overflow: hidden; border-radius: 1.5rem; padding: 1.75rem;
-  background: color-mix(in oklab, var(--c-surface) 86%, transparent);
-  border: 1px solid color-mix(in oklab, var(--c-ink) 12%, var(--c-line));
-  backdrop-filter: blur(10px) saturate(140%); -webkit-backdrop-filter: blur(10px) saturate(140%);
-  box-shadow: 0 18px 40px -24px rgb(var(--c-shadow) / 0.35);
-}
-.story-glass::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: linear-gradient(90deg, transparent, var(--c-accent-vivid), transparent); }
-@media (min-width: 640px) { .story-glass { padding: 2.5rem; } }
 
 .bubble { background: var(--c-field); border: 1px solid color-mix(in oklab, var(--c-ink) 14%, var(--c-line)); box-shadow: 0 6px 18px -10px rgb(var(--c-shadow) / 0.35); }
 .typing-dots > span { width: 6px; height: 6px; border-radius: 9999px; background: var(--c-soft); animation: typing-dot 1s ease-in-out infinite; }
@@ -724,8 +451,7 @@ label.tile:hover::after, label.tile:focus-within::after, label.dropzone:hover::a
 .vision-road { stroke: color-mix(in oklab, var(--c-ink) 13%, transparent); stroke-linecap: round; }
 :root { --pin-verified: #0b3d36; --pin-cleared: #2f9e44; --pin-progress: #1d4ed8; }
 [data-theme="dark"] { --pin-verified: #94c690; --pin-cleared: #6ee7b7; --pin-progress: #93c5fd; }
-.vision-pin { transition: scale 0.2s ease; transform-origin: 50% 100%; filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.25)); }
-.vision-pin:hover { scale: 1.25; }
+.vision-pin { filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.25)); }
 .vision-pin-verified { color: var(--pin-verified); }
 .vision-pin-cleared { color: var(--pin-cleared); }
 .vision-pin-progress { color: var(--pin-progress); }
@@ -743,8 +469,6 @@ label.tile:hover::after, label.tile:focus-within::after, label.dropzone:hover::a
 .device-base { background: linear-gradient(#3a403d, #1d2220); box-shadow: 0 18px 30px -18px rgb(0 0 0 / 0.6); }
 [data-theme="dark"] .device-bezel { border-color: #3b4441; background: #2a312e; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 30px 60px -30px rgb(0 0 0 / 0.8); }
 [data-theme="dark"] .device-base { background: linear-gradient(#5b6561, #343c39); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12); }
-.hover-device { transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
-.hover-device:hover { transform: translateY(-8px); }
 
 .faq > summary::-webkit-details-marker { display: none; }
 .faq[open] { border-color: color-mix(in oklab, var(--c-ink) 22%, var(--c-line)); }
@@ -762,12 +486,20 @@ label.tile:hover::after, label.tile:focus-within::after, label.dropzone:hover::a
 
 
 /* Hide the scrollbar on a row that scrolls sideways (the row is still swipeable). */
+/* The Resolve cursor (mouse and trackpad only; touch screens have none): a Deep Green arrow with a
+   Clean Green White edge so it shows on any background; over anything clickable it carries a small
+   Mint location pin, and turns Mint while pressed. Images, not a script, so it never lags behind
+   the pointer. Text fields keep the text cursor; maps and disabled controls keep their own. */
+@media (pointer: fine) {
+  html { cursor: url("/cursors/arrow.svg") 5 3, auto; }
+  a[href], button:not(:disabled), [role="button"], [role="tab"], label.tile, label.dropzone, summary, select, .report-pin { cursor: url("/cursors/point.svg") 5 3, pointer; }
+  a[href]:active, button:not(:disabled):active, [role="button"]:active, [role="tab"]:active, label.tile:active, summary:active { cursor: url("/cursors/press.svg") 5 3, pointer; }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="file"]), textarea, [contenteditable="true"] { cursor: text; }
+}
+
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-/* Homepage: the background-shade strip under the hero is solid, then fades out over its last
-   stretch so the contour lines begin softly below it rather than at a hard edge. */
-.shade-strip { background: linear-gradient(var(--c-bg) 0%, var(--c-bg) 62%, transparent 100%); padding-bottom: 1.5rem; }
 
 /* ================= The app at /app (stage 1) ================= */
 /* Section tabs in the app's top bar. */
@@ -788,24 +520,22 @@ label.tile:hover::after, label.tile:focus-within::after, label.dropzone:hover::a
 .app-menu-item { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.75rem; border-radius: 0.6rem; font-size: 0.9rem; font-weight: 500; text-align: left; }
 .app-menu-item:hover { background: var(--c-surface2); }
 /* The page you are on, in the account menu: tinted, with a green bar at its left edge. */
-.app-menu-item[aria-current="page"] { font-weight: 700; background: color-mix(in oklab, var(--c-accent-vivid) 30%, var(--c-surface)); box-shadow: inset 3px 0 0 var(--c-accent-ink); }
-[data-theme="dark"] .app-menu-item[aria-current="page"] { background: color-mix(in oklab, var(--c-accent-vivid) 16%, var(--c-surface)); box-shadow: inset 3px 0 0 var(--c-accent-vivid); }
+.app-menu-item[aria-current="page"] { font-weight: 700; background: var(--c-surface2); box-shadow: inset 3px 0 0 var(--c-brand); }
 .app-menu-item::after { content: none !important; }
 /* The demo banner: deep green with light text in light mode, mint with dark text in dark mode. */
 .demo-banner { background: #0b3d36; color: #f0f5ec; }
-[data-theme="dark"] .demo-banner { background: #4fd1a0; color: #062520; }
-.demo-role { padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; border: 1px solid color-mix(in oklab, currentColor 35%, transparent); }
+[data-theme="dark"] .demo-banner { background: #94c690; color: #062520; }
+.demo-role { padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; border: 1px solid color-mix(in oklab, currentColor 70%, transparent); }
 .demo-role-on { background: #f0f5ec; color: #0b3d36; border-color: #f0f5ec; }
-[data-theme="dark"] .demo-role-on { background: #062520; color: #4fd1a0; border-color: #062520; }
+[data-theme="dark"] .demo-role-on { background: #062520; color: #94c690; border-color: #062520; }
 .demo-cta { padding: 0.3rem 0.8rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; background: #f0f5ec; color: #0b3d36; }
-[data-theme="dark"] .demo-cta { background: #062520; color: #4fd1a0; }
+[data-theme="dark"] .demo-cta { background: #062520; color: #94c690; }
 .demo-exit { padding: 0.3rem 0.6rem; font-size: 0.8rem; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .demo-banner button::after { content: none !important; }
 /* The existing account page, shown inside the app: the app's own header is not fixed, so the
    page's top spacing (made for the website's fixed header) comes down, and its own background
    steps aside for the app's. */
 .app-embedded-account main { padding-top: 2.5rem !important; }
-.app-embedded-account .site-backdrop, .app-embedded-account .site-grain { display: none; }
 
 /* Account screens: the deep green showcase panel on the right. */
 /* The sign-in showcase panel: its own light and dark palettes (it used to be dark green in both). */
@@ -817,14 +547,13 @@ label.tile:hover::after, label.tile:focus-within::after, label.dropzone:hover::a
 }
 [data-theme="dark"] {
   --sc-bg: radial-gradient(120% 90% at 20% 10%, #12554a 0%, #0b3d36 55%, #072a25 100%);
-  --sc-ink: #f0f5ec; --sc-mint: #4fd1a0; --sc-sage: #94c690; --sc-soft: #b9d1c6;
+  --sc-ink: #f0f5ec; --sc-mint: #94c690; --sc-sage: #94c690; --sc-soft: #b9d1c6;
   --sc-card: rgb(255 255 255 / 0.08); --sc-card-line: rgb(255 255 255 / 0.14); --sc-bar-off: rgb(255 255 255 / 0.2);
-  --sc-rep: #fb7f4f; --sc-prog: #8ec5ff; --sc-clear: #4fd1a0; --sc-ver: #a5e3c8; --sc-shadow: rgb(0 0 0 / 0.5);
+  --sc-rep: #fb7f4f; --sc-prog: #8ec5ff; --sc-clear: #94c690; --sc-ver: #a5e3c8; --sc-shadow: rgb(0 0 0 / 0.5);
 }
 .auth-showcase { background: var(--sc-bg); box-shadow: 0 30px 60px -30px var(--sc-shadow); }
 .auth-showcase .auth-contours { position: absolute; inset: 0; width: 100%; height: 100%; }
-.auth-mark { animation: auth-float 7s ease-in-out infinite alternate; filter: drop-shadow(0 18px 30px rgb(0 0 0 / 0.35)); }
-@keyframes auth-float { from { transform: translateY(-6px); } to { transform: translateY(6px); } }
+.auth-mark { filter: drop-shadow(0 18px 30px rgb(0 0 0 / 0.35)); }
 .auth-tagline { animation: auth-in 0.6s ease-out both; text-wrap: balance; }
 @keyframes auth-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .auth-sample { background: var(--sc-card); border: 1px solid var(--sc-card-line); backdrop-filter: blur(6px); }
@@ -851,15 +580,12 @@ label.tile:hover::after, label.tile:focus-within::after, label.dropzone:hover::a
 .report-pin { color: var(--pin-reported); cursor: pointer; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.3)); }
 .report-pin svg { display: block; transition: transform 0.15s ease; transform-origin: 50% 100%; }
 .report-pin:hover svg, .report-pin:focus-visible svg { transform: scale(1.18); }
-/* Dark mode maps: the clear light map, darkened. Inverting and turning the hues back round keeps
-   water blue and parks green while making the land dark and the labels light. */
-[data-theme="dark"] .maplibregl-canvas { filter: invert(0.92) hue-rotate(180deg) saturate(0.75) brightness(0.92) contrast(0.95); }
 .report-pin::after { content: none !important; }
 .report-pin-progress { color: var(--pin-progress); } .report-pin-cleared { color: var(--pin-cleared); } .report-pin-verified { color: var(--pin-verified); }
 .report-dot-reported { background: var(--pin-reported); } .report-dot-progress { background: var(--pin-progress); }
 .report-dot-cleared { background: var(--pin-cleared); } .report-dot-verified { background: var(--pin-verified); } .report-dot-closed { background: var(--c-soft); }
 /* Map filters: a toggle per status, with its colour dot; switched off ones fade. */
-.map-filter { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.4rem 0.8rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; background: var(--c-surface); border: 1px solid color-mix(in oklab, var(--c-ink) 18%, var(--c-line)); }
+.map-filter { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.4rem 0.8rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; background: var(--c-surface); border: 1px solid var(--c-edge); }
 .map-filter[aria-pressed="false"] { opacity: 0.55; text-decoration: line-through; }
 .map-filter-dot { width: 0.6rem; height: 0.6rem; border-radius: 999px; background: currentColor; }
 .map-filter-reported .map-filter-dot { background: var(--pin-reported); } .map-filter-progress .map-filter-dot { background: var(--pin-progress); }
@@ -903,6 +629,8 @@ label.tile:hover::after, label.tile:focus-within::after, label.dropzone:hover::a
 
 /* Staff page: number tiles (the ones that filter the queue are buttons), the overdue mark, queue rows. */
 .stat-tile { transition: border-color 0.15s, box-shadow 0.15s; }
+/* Cards you can press (the staff number tiles, the logo-meaning cards) have a firmer edge than plain cards. */
+button.card, button.stat-tile, a.card[href] { border-color: color-mix(in oklab, var(--c-ink) 40%, transparent); }
 button.stat-tile:hover { border-color: color-mix(in oklab, var(--c-accent) 60%, var(--c-ink)); }
 .stat-tile[aria-pressed="true"] { border-color: var(--c-accent-ink); box-shadow: inset 0 0 0 1px var(--c-accent-ink); }
 [data-theme="dark"] .stat-tile[aria-pressed="true"] { border-color: var(--c-accent); box-shadow: inset 0 0 0 1px var(--c-accent); }
@@ -938,46 +666,31 @@ a.feed-action:hover, button.feed-action:hover:not(:disabled) { background: var(-
 .quote-chosen { border-color: var(--c-accent-ink); box-shadow: inset 0 0 0 1px var(--c-accent-ink); }
 [data-theme="dark"] .quote-chosen { border-color: var(--c-accent); box-shadow: inset 0 0 0 1px var(--c-accent); }
 
-/* Public pages other than the homepage (Backdrop kind="public"): the old landscape photo at the
-   top of the page, behind the contour lines, fading out down the page and scrolling with it.
-   Below tablet width it drops out, as before (a tall photo at phone width is a busy crop). */
-.public-photo {
-  position: absolute; inset: 0 0 auto 0; height: max(110svh, 900px); z-index: -2; pointer-events: none;
-  background-image: image-set(url(/img/longimg-768.avif) type("image/avif"), url(/img/longimg-768.webp) type("image/webp"));
-  background-size: cover; background-position: center top; background-repeat: no-repeat;
-  opacity: 0.55;
-  -webkit-mask-image: linear-gradient(to bottom, black 30%, transparent 100%); mask-image: linear-gradient(to bottom, black 30%, transparent 100%);
-}
-[data-theme="dark"] .public-photo { opacity: 0.32; filter: saturate(0.85) brightness(0.8); }
-@media (max-width: 767px) { .public-photo { display: none; } }
-/* The long contour layer (homepage and public pages, see ScrollContours in Backdrop.tsx): as tall
-   as the page, at its top, behind everything, scrolling with it, drawn in strips. */
-.contour-scroll { position: absolute; top: 0; left: 0; width: 100%; z-index: -1; pointer-events: none; overflow: hidden; }
-.contour-strip { position: absolute; left: 0; width: 100%; }
-.contour-strip canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* The glow: the lines drawn again in the accent colour, shown only in a soft circle around the
-   pointer (page coordinates, less the strip's own top), so just the lines near it light up. */
-.contour-strip .backdrop-contours-glow {
-  /* Stronger glow: brighter lines, a wider circle (240px), and a solid core before the fade. */
+/* The contour lines (see Backdrop.tsx): one layer across the top of the page, about a screen tall,
+   fading out at the bottom, so the sections below sit on the plain page colour. */
+.contour-top { position: absolute; top: 0; left: 0; width: 100%; z-index: -1; pointer-events: none; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, black 45%, transparent 100%); mask-image: linear-gradient(to bottom, black 45%, transparent 100%); }
+.contour-top canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.contour-top .contour-lines { filter: blur(1.2px); }
+/* The glow: the lines drawn again, stronger, seen only in a soft circle around the mouse. */
+.contour-top .contour-glow {
   filter: blur(0.5px);
-  -webkit-mask-image: radial-gradient(circle 240px at var(--spot-x, -9999px) calc(var(--spot-y, -9999px) - var(--top, 0px)), black 30%, transparent 100%);
-  mask-image: radial-gradient(circle 240px at var(--spot-x, -9999px) calc(var(--spot-y, -9999px) - var(--top, 0px)), black 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle 240px at var(--spot-x, -9999px) var(--spot-y, -9999px), black 30%, transparent 100%);
+  mask-image: radial-gradient(circle 240px at var(--spot-x, -9999px) var(--spot-y, -9999px), black 30%, transparent 100%);
 }
 
 /* ---- Public explainer pages (Community, Commercial): each kind of block gets its own look, so a
    page isn't a run of identical green cards. ---- */
 /* Neutral glass: no green tint at all, so it reads apart from the brand-green panels. */
-.panel-neutral { background: rgb(255 255 255 / 0.74); border: 1px solid rgb(11 61 54 / 0.1); backdrop-filter: blur(16px) saturate(120%); -webkit-backdrop-filter: blur(16px) saturate(120%); }
-[data-theme="dark"] .panel-neutral { background: rgb(9 13 12 / 0.66); border-color: rgb(255 255 255 / 0.09); }
 /* "Worth knowing": a warm amber panel for advice people should not skip. */
 .panel-caution { background: color-mix(in oklab, #f59e0b 13%, var(--c-bg)); border: 1px solid color-mix(in oklab, #d97706 45%, transparent); }
 .panel-caution .caution-icon { color: #b45309; background: color-mix(in oklab, #f59e0b 22%, transparent); }
 [data-theme="dark"] .panel-caution { background: color-mix(in oklab, #f59e0b 9%, #0b0f0e); border-color: color-mix(in oklab, #fbbf24 35%, transparent); }
 [data-theme="dark"] .panel-caution .caution-icon { color: #fbbf24; }
 /* An empty list: an outline waiting to be filled, not a filled card. */
-.panel-dashed { border: 1.5px dashed color-mix(in oklab, var(--c-ink) 32%, transparent); background: color-mix(in oklab, var(--c-bg) 55%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.panel-dashed { border: 1.5px dashed color-mix(in oklab, var(--c-ink) 32%, transparent); }
 /* A plain band across the page: rules above and below, no box. */
-.page-band { border-block: 1px solid color-mix(in oklab, var(--c-ink) 16%, transparent); background: color-mix(in oklab, var(--c-bg) 62%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.page-band { border-block: 1px solid var(--c-line); }
 /* Big step numbers, joined by a line. */
 .step-num { font-family: var(--font-serif, Georgia, serif); font-size: 3rem; line-height: 1; color: var(--c-accent-ink); }
 [data-theme="dark"] .step-num { color: var(--c-accent); }
@@ -994,17 +707,11 @@ a.feed-action:hover, button.feed-action:hover:not(:disabled) { background: var(-
 .snap { position: absolute; background: #fbfaf6; padding: 0.55rem 0.55rem 2.1rem; border-radius: 4px; box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.45), 0 2px 6px rgb(0 0 0 / 0.12); transition: rotate 0.4s ease, scale 0.4s ease, box-shadow 0.4s ease; }
 .snap picture { display: block; height: 100%; overflow: hidden; border-radius: 2px; }
 .snap img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 2px; transition: transform 0.45s var(--ease-out); }
-/* The same as the homepage prints: hovering one straightens it, lifts it to the top and zooms the
-   photo a little. */
-.snap:hover { rotate: 0deg; scale: 1.06; z-index: 5; box-shadow: 0 28px 50px -20px rgb(0 0 0 / 0.55), 0 3px 8px rgb(0 0 0 / 0.14); }
-.snap:hover img { transform: scale(1.06); }
-/* When the section comes into view the prints are dropped on one at a time, like snapshots. */
-@media (prefers-reduced-motion: no-preference) {
-  .js .reveal.in .snap { animation: snap-drop 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
-  .js .reveal.in .snap:nth-of-type(2) { animation-delay: 0.15s; }
-  .js .reveal.in .snap:nth-of-type(3) { animation-delay: 0.3s; }
+/* Kept by request: hovering a print straightens it, lifts it to the top and zooms the photo a little. */
+@media (hover: hover) {
+  .snap:hover { rotate: 0deg; scale: 1.06; z-index: 5; box-shadow: 0 28px 50px -20px rgb(0 0 0 / 0.55), 0 3px 8px rgb(0 0 0 / 0.14); }
+  .snap:hover img { transform: scale(1.06); }
 }
-@keyframes snap-drop { from { opacity: 0; translate: 0 -36px; scale: 1.18; } }
 
 /* ---- Motion and touch: the UI/UX principles applied across the site ----
    One shared set of curves, so every movement has the same character (overall appeal). */
@@ -1056,23 +763,7 @@ a.feed-action:hover, button.feed-action:hover:not(:disabled) { background: var(-
 .map-focus-top, .map-focus-bottom { background: var(--c-surface); }
 .map-expand { position: absolute; left: 0.75rem; bottom: 0.75rem; z-index: 10; background: var(--c-surface); box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.4); }
 
-/* Light mode, more brand green (so it carries its ~30% share, not just a pale tint):
-   1. Main buttons are the deep brand green with light text, instead of pale mint that disappeared
-      on the pale page. On the green panels they stay mint, so they still show up there. */
-:root:not([data-theme="dark"]) .btn-primary { background: #1f6b4f; color: #f3f7f2; }
-:root:not([data-theme="dark"]) .btn-primary:hover { filter: brightness(1.12); }
-:root:not([data-theme="dark"]) .accent-panel .btn-primary { background: #4fd1a0; color: #06231c; }
-/* 2. The footer on every page is deep green, framing each page in the brand colour. It swaps its
-      own colour tokens, so its text, links, logo and hover marks all follow. */
-:root:not([data-theme="dark"]) .site-footer {
-  background: #0b3d36;
-  border-top-color: transparent;
-  --c-surface: #0b3d36; --c-ink: #eef4f0; --c-soft: #b9d1c6; --c-line: rgb(255 255 255 / 0.14);
-  --c-accent: #4fd1a0; --c-logo-mark: #eef4f0; --c-logo-leaf-r: #4fd1a0;
-  --c-logo-leaf-l: color-mix(in oklab, #0b3d36 40%, #4fd1a0);
-  --c-honey: #e3b25c; --c-honey-text: #e8bd6e; --c-honey-display: #e8bd6e;
-  color: var(--c-ink);
-}
+
 
 /* Guided tours (app/tour/Tour.tsx): the spotlight is a hole in a dark wash (a huge shadow round
    it), ringed in honey; the bubble is deep brand green with the step count in honey. */
@@ -1080,7 +771,7 @@ a.feed-action:hover, button.feed-action:hover:not(:disabled) { background: var(-
 .tour-bubble { position: fixed; z-index: 3; padding: 1.1rem 1.15rem 1rem; border-radius: 1.1rem; background: #0b3d36; color: #eef4f0; box-shadow: 0 24px 50px -18px rgb(0 0 0 / 0.6); border: 1px solid rgb(255 255 255 / 0.1); }
 .tour-count { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; color: #f0c674; }
 .tour-arrow { position: fixed; z-index: 2; width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-bottom: 14px solid #0b3d36; filter: drop-shadow(0 -1px 0 rgb(255 255 255 / 0.1)); }
-.tour .tour-next { background: #4fd1a0; color: #06231c; }
+.tour .tour-next { background: #94c690; color: #06231c; }
 .tour .tour-back { border: 1px solid rgb(255 255 255 / 0.3); color: #eef4f0; background: transparent; }
 .tour-skip { font-size: 0.85rem; font-weight: 600; color: rgb(238 244 240 / 0.75); padding: 0.5rem 0.25rem; min-height: 2.75rem; }
 .tour-skip:hover { color: #fff; }
@@ -1100,24 +791,15 @@ table { max-width: 100%; }
 .chart-table, .table-scroll { max-width: 100%; overflow-x: auto; }
 
 /* Phones and tablets: lighter to draw. The header is solid rather than see-through and blurred
-   (blurring what scrolls underneath is costly on a phone, and text showed through it), and the
-   fixed film-grain layer is switched off (it is barely visible on a small screen anyway). */
+   (blurring what scrolls underneath is costly on a phone, and text showed through it). */
 @media (pointer: coarse), (max-width: 760px) {
-  .site-header { background: color-mix(in oklab, var(--c-accent-vivid) 22%, var(--c-bg)); backdrop-filter: none; -webkit-backdrop-filter: none; }
-  [data-theme="dark"] .site-header { background: var(--c-bg); }
-  .site-grain { display: none; }
-  /* The app's soft background (blurred colour mesh and leaves) stays still: a blur that moves has
-     to be redrawn every frame, which kept a phone busy on every app page even when nothing else
-     was happening. Still, it is drawn once and costs nothing more. */
-  .backdrop-mesh, .backdrop-leaves { animation: none; }
-  /* And no live blur either: the colour fields are soft gradients already, and the leaves have
-     their blur drawn in (Backdrop.tsx). */
-  .backdrop-mesh, .backdrop-leaves.is-baked { filter: none; }
-  /* Sections are simply there as you scroll, instead of fading and rising in late, and the photo
-     prints are not dropped in one by one. */
-  .js .reveal { opacity: 1; transform: none; transition: none; }
-  .js .reveal.in .snap { animation: none; }
+  .site-header { background: var(--c-bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
+
+/* The report form's Send bar on phones and tablets: pinned to the bottom of the screen, or just
+   above the app's tab bar when there is one (--tabbar-h, set by AppLayout), never underneath it. */
+.send-bar { bottom: var(--tabbar-h, 0px); padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+:root[style*="--tabbar-h"] .send-bar { padding-bottom: 0.75rem; }
 
 /* Phones: a button whose words don't fit on one line wraps onto two inside the button, instead of
    running past the edge of its card or the screen. */
@@ -1147,8 +829,7 @@ table { max-width: 100%; }
 @media (min-width: 1024px) { .boot-bar { padding: 0 2rem; } .boot-body { padding: 4rem 2rem; } .boot-card + .boot-card { display: none; } }
 
 /* The open phone menu is a solid sheet over the whole page, at any width it shows. */
-.site-header:has(#mobile-menu) { background: color-mix(in oklab, var(--c-accent-vivid) 22%, var(--c-bg)); backdrop-filter: none; -webkit-backdrop-filter: none; }
-[data-theme="dark"] .site-header:has(#mobile-menu) { background: var(--c-bg); }
+.site-header:has(#mobile-menu) { background: var(--c-bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
 
 /* Photos show a soft shimmer where they will be until they arrive, instead of an empty gap that
    suddenly fills. The shimmer stops once the photo has loaded (main.tsx marks it), so nothing keeps
@@ -1160,36 +841,11 @@ img.object-cover:not(.is-loaded), .snap img:not(.is-loaded), .pic-load img:not(.
 }
 @media (prefers-reduced-motion: reduce) { img.object-cover:not(.is-loaded), .snap img:not(.is-loaded), .pic-load img:not(.is-loaded) { animation: none; } }
 
-/* Outline buttons: on hover the brand green rises from the bottom and fills the button, and the
-   text turns light as it does (solid, never see-through). Replaces the corner brackets on these
-   buttons, so there is one hover effect, not two. Solid green buttons keep their own brighten.
-   Touch screens have no hover, so they keep the press effect only. */
-.btn-ghost, .btn-ink-ghost, .back-link {
-  --fill: #1f6b4f; --fill-ink: #f3f7f2;
-  background-image: linear-gradient(var(--fill), var(--fill));
-  background-repeat: no-repeat; background-position: 50% 100%; background-size: 100% 0%;
-  transition: transform 0.38s var(--ease-spring), background-size 0.28s var(--ease-out), color 0.28s ease, border-color 0.28s ease;
-}
-/* On the green panels the fill would match the panel, so there it rises in mint with dark text. */
-.accent-panel .btn-ghost, .accent-panel .btn-ink-ghost { --fill: #4fd1a0; --fill-ink: #06231c; }
-.btn-ghost::after, .btn-ink-ghost::after, .back-link::after { content: none !important; }
-@media (hover: hover) {
-  .btn-ghost:hover, .btn-ink-ghost:hover, .back-link:hover { background-size: 100% 100%; color: var(--fill-ink); border-color: var(--fill); }
-}
 
-/* Reported problems: hovering a report brings it forward and quietly dims the others, so the eye
-   goes to the one under the pointer. Uses translate/scale (not transform) so it never fights the
-   page's GSAP entrance. */
-.report-grid > li { transition: opacity 0.3s ease, filter 0.3s ease, scale 0.3s ease, translate 0.3s ease, box-shadow 0.3s ease; }
-.report-grid > li:hover, .report-grid > li:focus-within { translate: 0 -6px; box-shadow: 0 24px 44px -22px rgb(var(--c-shadow) / 0.55); border-radius: 1.5rem; }
-/* The others step back without turning see-through: greyer and a touch darker, never fainter. */
-.report-grid:has(> li:hover) > li:not(:hover) { filter: saturate(0.45) brightness(0.9); scale: 0.98; }
-.report-grid > li img { transition: transform 0.45s var(--ease-out); }
-.report-grid > li:hover img { transform: scale(1.05); }
 
-/* Every page apart from the homepage: cards lift a little under the pointer. */
-.page-fx .card:not(.faq):not(.report-grid .card):not(.report-grid > li), .page-fx .panel-neutral { transition: translate 0.3s ease, box-shadow 0.3s ease; }
-.page-fx .card:not(.faq):not(.report-grid .card):not(.report-grid > li):hover { translate: 0 -3px; box-shadow: 0 18px 36px -22px rgb(var(--c-shadow) / 0.5); }
+/* Reported problems: a report you can open shows it by its edge darkening under the pointer. */
+.report-grid > li { transition: border-color 0.2s ease; }
+.report-grid > li:hover { border-color: color-mix(in oklab, var(--c-ink) 35%, var(--c-line)); }
 
 /* FAQ and update lists open and close smoothly (browsers without ::details-content just snap). */
 :root { interpolate-size: allow-keywords; }
@@ -1216,7 +872,7 @@ img.object-cover:not(.is-loaded), .snap img:not(.is-loaded), .pic-load img:not(.
 .photo-hero .photo-hero-img { position: absolute; inset: 0; z-index: 0; }
 /* .hl: the one honey phrase in a page or section heading (like "Resolve it." on the homepage).
    One per heading, so every page carries about the same amount of honey. */
-.hl { color: var(--c-honey-display); font-style: italic; }
+.hl { color: var(--c-honey-display); }
 .photo-hero .hl { color: #e8bd6e; }
 /* On a photo the page's own honey shade may be the dark one, so use the bright honey in both themes. */
 .photo-hero .eyebrow { color: #e8bd6e; }

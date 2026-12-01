@@ -58,22 +58,22 @@ export function AuthLayout() {
           <header className="flex items-center justify-between">
             {/* In the installed app there is no website to go back to (as in Fico): just the name. */}
             {installed ? (
-              <span className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
+              <span className="flex items-center gap-2.5">
               <svg viewBox="0 0 198 223" className="h-8 w-auto" aria-hidden="true">
                 <path fill="var(--c-logo-mark)" fillRule="evenodd" d={`${R_PATH} ${PIN_PATH}`} />
                 <path fill="var(--c-accent)" d={LEAF_RIGHT_PATH} />
                 <path fill="var(--c-accent-display)" d={LEAF_LEFT_PATH} />
               </svg>
-              Resolve UK
+              <span className="wordmark text-lg">Resolve</span>
             </span>
             ) : (
-              <Link to="/" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight" aria-label="Resolve UK, back to the website">
+              <Link to="/" className="flex items-center gap-2.5" aria-label="Resolve, back to the website">
               <svg viewBox="0 0 198 223" className="h-8 w-auto" aria-hidden="true">
                 <path fill="var(--c-logo-mark)" fillRule="evenodd" d={`${R_PATH} ${PIN_PATH}`} />
                 <path fill="var(--c-accent)" d={LEAF_RIGHT_PATH} />
                 <path fill="var(--c-accent-display)" d={LEAF_LEFT_PATH} />
               </svg>
-              Resolve UK
+              <span className="wordmark text-lg">Resolve</span>
             </Link>
             )}
             <button type="button" className="icon-btn" aria-label="Switch light or dark" onClick={(e) => toggleTheme({ x: e.clientX, y: e.clientY })}>
@@ -133,7 +133,7 @@ function Showcase() {
       c.className = 'auth-contours'
       const ctx = c.getContext('2d')!
       ctx.scale(dpr, dpr)
-      drawContours(ctx, r.width, r.height, theme === 'dark' ? '#94c690' : '#1f6b4f', theme === 'dark' ? 0.12 : 0.14)
+      drawContours(ctx, r.width, r.height, theme === 'dark' ? '#94c690' : '#0b3d36', theme === 'dark' ? 0.12 : 0.14)
       el.querySelector('canvas')?.remove()
       el.prepend(c)
     }

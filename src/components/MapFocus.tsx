@@ -12,7 +12,7 @@ import { reverseGeocode, searchPlaces, type Place } from '../lib/geocode'
 // postcode or place, the address under the pin as you move, "Use my location" as a starting point,
 // and one big "Use this spot" button in thumb reach. Escape or the close button leaves it unchanged.
 
-const STYLE = 'https://tiles.openfreemap.org/styles/liberty' // darkened in dark mode by CSS, see MapPicker
+const STYLE = 'https://tiles.openfreemap.org/styles/liberty' // the light map, in both themes
 const START: [number, number] = [-2.5, 54.0]
 
 export interface FocusProps {

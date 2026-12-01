@@ -3,20 +3,13 @@ import { foldCredits } from '../lib/mapCredits'
 import maplibregl, { type GeoJSONSource, type Map as MapLibreMap, type Marker } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import '../map.css'
-import { useThemeName, type ThemeName } from '../lib/theme'
 import type { Position } from '../types'
 import { Icon } from './ui/Icon'
 
 // Detailed vector maps from OpenFreeMap: free, no key, and made from OpenStreetMap data.
 // Vector tiles stay sharp and can be zoomed in much closer than the standard picture tiles.
-// Dark mode uses the same clear "liberty" map, darkened by a CSS filter on the map canvas
-// (.maplibregl-canvas in index.css): OpenFreeMap's own dark styles were either near-unreadable
-// ("dark") or a hard-to-look-at navy ("fiord"). Pins are page elements, not canvas, so they keep
-// their real colours.
-const STYLES: Record<ThemeName, string> = {
-  light: 'https://tiles.openfreemap.org/styles/liberty',
-  dark: 'https://tiles.openfreemap.org/styles/liberty',
-}
+// The same clear, light "liberty" map in both themes: a map is a picture of a real place.
+const STYLE = 'https://tiles.openfreemap.org/styles/liberty'
 
 // Only where the map starts before a spot is known. It is not a statement about where the service runs.
 const START_CENTER: [number, number] = [-2.5, 54.0]
@@ -61,8 +54,6 @@ export function MapPicker({ position, onChange, onLocate, locating, onExpand }: 
   const map = useRef<MapLibreMap | null>(null)
   const marker = useRef<Marker | null>(null)
   const latest = useRef({ position, onChange, onExpand })
-  const theme = useThemeName()
-  const firstTheme = useRef(theme)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
@@ -93,7 +84,7 @@ export function MapPicker({ position, onChange, onLocate, locating, onExpand }: 
     try {
       m = new maplibregl.Map({
         container: box.current,
-        style: STYLES[firstTheme.current],
+        style: STYLE,
         center: latest.current.position ? [latest.current.position.lng, latest.current.position.lat] : START_CENTER,
         zoom: latest.current.position ? CLOSE_ZOOM : START_ZOOM,
         maxZoom: 20,
@@ -132,14 +123,6 @@ export function MapPicker({ position, onChange, onLocate, locating, onExpand }: 
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-
-  // Switch between the day and night map.
-  useEffect(() => {
-    if (theme !== firstTheme.current && map.current) {
-      firstTheme.current = theme
-      map.current.setStyle(STYLES[theme])
-    }
-  }, [theme])
 
   // Show the pin and move to it: always for a phone location, and for a tapped spot only if it is off screen.
   useEffect(() => {

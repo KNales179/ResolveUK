@@ -501,7 +501,7 @@ export function AccountPage() {
     <ReporterAuthProvider>
       <div className="relative">
         <PageBackdrop />
-        <main className="cv grid-texture grid-shimmer mx-auto max-w-7xl px-5 pb-24 pt-32 sm:px-8 sm:pt-40">
+        <main className="cv relative mx-auto max-w-7xl px-5 pb-24 pt-32 sm:px-8 sm:pt-40">
           <Reveal>
             <AccountBody />
           </Reveal>

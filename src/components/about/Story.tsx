@@ -90,7 +90,7 @@ export function PurposeArt() {
       <TypingBubble className="-rotate-2 self-start" text="Has anyone reported the rubbish in the lay-by?" />
       <TypingBubble className="rotate-1 self-end" text="I reported that pothole in March. Did anything happen?" />
       <TypingBubble className="-rotate-1 ml-6 self-start" text="Is it actually fixed, or just marked as done?" />
-      <div className="card hover-lift mt-2 rounded-2xl p-5">
+      <div className="card mt-2 rounded-2xl p-5">
         <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-honey-text">
           <Icon name="eye" className="size-3.5" /> One public record
         </p>

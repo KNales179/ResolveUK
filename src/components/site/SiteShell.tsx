@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { Icon } from '../ui/Icon'
-import { toggleTheme, useThemeName } from '../../lib/theme'
-import { applyBgForTheme } from '../../lib/bgPreview'
+import { toggleTheme } from '../../lib/theme'
 import { Logo } from './Logo'
 import { AnimatedLogo } from './AnimatedLogo'
 import { CornerHover } from '../ui/CornerHover'
 import { PageTransition } from './PageTransition'
 import { InstallDialog } from './InstallDialog'
 import { InstallNudge } from './InstallNudge'
-import { Backdrop, VeinsSync } from './Backdrop'
+import { Backdrop } from './Backdrop'
 import { APP_VERSION } from '../../lib/changelog'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -83,9 +82,9 @@ function Nav() {
     <header className="site-header fixed inset-x-0 top-0 z-40 border-b border-line">
       <div className="mx-auto max-w-7xl px-4 sm:px-8">
         <nav className="flex h-16 items-center justify-between" aria-label="Main">
-          <Link to="/" className="flex items-center gap-2.5 text-[1.05rem] font-semibold tracking-tight">
+          <Link to="/" className="flex items-center gap-2.5" aria-label="Resolve, home">
             <AnimatedLogo />
-            <span className="whitespace-nowrap">Resolve</span>
+            <span className="wordmark text-[1.05rem]">Resolve</span>
           </Link>
           <div className="hidden items-center gap-1 whitespace-nowrap text-sm font-semibold xl:flex">
             <NavLink to="/" end className={linkClass}>
@@ -128,7 +127,7 @@ function Nav() {
           </div>
         </nav>
         {open && (
-          <div id="mobile-menu" data-lenis-prevent className="h-[calc(100dvh-4rem-1px)] overflow-y-auto overscroll-contain border-t border-line pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 xl:hidden">
+          <div id="mobile-menu" className="h-[calc(100dvh-4rem-1px)] overflow-y-auto overscroll-contain border-t border-line pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 xl:hidden">
             <div className="grid gap-1 text-base font-semibold">
               <NavLink className="menu-link" to="/" end>
                 {({ isActive }) => (
@@ -202,12 +201,15 @@ function Nav() {
 
 function Footer() {
   return (
-    <footer className="site-footer border-t border-line bg-surface/60">
+    <footer className="site-footer border-t border-line">
       <div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 sm:px-8 sm:grid-cols-2 lg:grid-cols-[1.1fr_1.6fr_1fr_1fr]">
         <div>
-          <Link to="/" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
+          <Link to="/" className="flex items-center gap-3" aria-label="Resolve, home">
             <Logo />
-            <span>Resolve</span>
+            <span>
+              <span className="wordmark block text-xl">Resolve</span>
+              <span className="wordmark-tag mt-1 block">See it. Report it. Resolve it.</span>
+            </span>
           </Link>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-soft">
             See it, report it, and follow it through to whoever actually resolves it. An early prototype.
@@ -292,19 +294,9 @@ function Footer() {
   )
 }
 
-// Keeps the visitor's chosen background shade (BgSwatchPicker) in step with the theme: when they
-// switch light/dark, the shade they picked for that theme (or the default) is applied, on any page.
-function BgPreviewSync() {
-  const theme = useThemeName()
-  useEffect(() => applyBgForTheme(theme), [theme])
-  return null
-}
-
 export function SiteShell() {
   return (
     <>
-      <VeinsSync />
-      <BgPreviewSync />
       <Nav />
       <PageTransition />
       <Footer />

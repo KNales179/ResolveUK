@@ -1,14 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from './components/ui/Icon'
 import { Pic } from './components/ui/Pic'
-import { GsapReveal as Reveal } from './components/ui/GsapReveal'
-import { CornerHover } from './components/ui/CornerHover'
-import { PurposeArt, StorySection } from './components/about/Story'
+import { PurposeArt } from './components/about/Story'
 import { openInstallDialog } from './lib/install'
 import { FlyTippingChart } from './components/home/FlyTippingChart'
 import { Backdrop } from './components/site/Backdrop'
-import { BgSwatchPicker } from './components/ui/BgSwatchPicker'
 import { gsap, reducedMotion } from './lib/gsap'
 import { backedReportIds, rememberBacked } from './lib/device'
 import { timeAgo } from './lib/format'
@@ -17,7 +14,6 @@ import { photoUrl } from './lib/photos'
 import { SAMPLE_REPORTS } from './lib/sampleReports'
 import { backersOf, OPEN_STATUSES, STATUS_LABELS, statusGroup, type StatusGroup } from './lib/status'
 import { supabase } from './lib/supabase'
-import { useLenis } from './lib/useLenis'
 import type { Report } from './types'
 
 const STAGES: Array<[string, string]> = [
@@ -228,8 +224,7 @@ function HeroCardStack({ reports, usingSamples }: { reports: Report[]; usingSamp
 
     // Each card gets one pair of listeners for the generic "Next" tag, plus its own two buttons
     // each getting a pair that override the tag's text while the pointer is specifically over
-    // them. The two buttons' corner brackets need no JS at all — CornerHover already shows them
-    // on nothing but that button's own native :hover.
+    // them.
     const cardHandlers = cards.map((cardEl, cardIdx) => {
       const onEnter = () => {
         setTagText('Next')
@@ -379,11 +374,27 @@ function HeroCardStack({ reports, usingSamples }: { reports: Report[]; usingSamp
   )
 }
 
-// "Three ways a problem gets resolved": a bento grid instead of a single morphing panel — Public
-// (the one route that already works) gets the large, emphasised tile; Community and Commercial
-// sit stacked beside it as smaller tiles, both visible at once rather than hidden behind a timer.
+// One homepage section, laid out like the rest of the site: a hairline rule across the top, the
+// heading on the left, an optional note on the right, then the content. Text sits on the page; only
+// things you can open (a report, a photo) get a frame.
+function Section({ id, label, title, note, children }: { id?: string; label?: string; title: ReactNode; note?: ReactNode; children: ReactNode }) {
+  return (
+    <section id={id} className="mx-auto max-w-7xl scroll-mt-24 px-5 sm:px-8">
+      <div className="border-t border-line py-14 sm:py-20">
+        <div className="grid gap-5 lg:grid-cols-12 lg:items-end lg:gap-8">
+          <div className="lg:col-span-7">
+            {label && <p className="eyebrow mb-3">{label}</p>}
+            <h2 className="text-4xl leading-[1.08] sm:text-5xl">{title}</h2>
+          </div>
+          {note && <div className="leading-relaxed text-soft lg:col-span-4 lg:col-start-9">{note}</div>}
+        </div>
+        <div className="mt-10 sm:mt-12">{children}</div>
+      </div>
+    </section>
+  )
+}
+
 export default function Home() {
-  useLenis()
   const heroRef = useRef<HTMLElement>(null)
 
   // Shows every shared sample report immediately (so the hero is never empty or waiting on a
@@ -410,8 +421,9 @@ export default function Home() {
     }
   }, [])
 
+  // The one entrance on the site: the headline rises into place when the homepage opens (desktop
+  // only; phones and tablets open straight onto the finished hero). Everything is visible at rest.
   useEffect(() => {
-    // Phones and tablets open straight onto the finished hero (see usePageIntro for why).
     if (reducedMotion() || matchMedia('(pointer: coarse), (max-width: 760px)').matches) return
     const ctx = gsap.context(() => {
       const lines = gsap.utils.toArray<HTMLElement>('.hero-line-inner')
@@ -429,9 +441,9 @@ export default function Home() {
   return (
     <main>
       <Backdrop kind="home" />
-      {/* ---- hero ---- */}
-      <section ref={heroRef} className="relative isolate flex min-h-[100svh] items-center overflow-hidden bg-bg">
-        <div className="hero-motion-bg shimmer-grid grid-shimmer absolute inset-0 -z-20" aria-hidden="true">
+      {/* ---- hero: the loud moment at the top (contour lines and the landscape photo) ---- */}
+      <section ref={heroRef} className="relative isolate flex min-h-[100svh] items-center overflow-hidden">
+        <div className="hero-motion-bg absolute inset-0 -z-20" aria-hidden="true">
           <div className="hero-photo" />
         </div>
         <div className="mx-auto grid w-full max-w-7xl items-center gap-14 px-5 pb-20 pt-32 sm:px-8 lg:grid-cols-[1.15fr_.85fr]">
@@ -445,7 +457,7 @@ export default function Home() {
                 <span className="hero-line-inner inline-block">Report it.</span>
               </span>
               <span className="block overflow-hidden">
-                <span className="hero-line-inner inline-block font-medium italic text-honey-display">Resolve it.</span>
+                <span className="hero-line-inner inline-block text-honey-display">Resolve it.</span>
               </span>
             </h1>
             <p className="hero-fade mt-7 max-w-xl text-lg leading-relaxed text-ink/80 sm:text-xl">
@@ -467,203 +479,148 @@ export default function Home() {
         </div>
       </section>
 
-      {/* The hero and this strip sit on a solid colour; the contour lines start below, fading in,
-          so they never run behind the hero photo. */}
-      <div className="shade-strip">
-        <BgSwatchPicker />
-      </div>
-
-      {/* ---- how it works, through the closing CTA. The page background (contour lines) is the
-          fixed <Backdrop kind="home" /> at the top of <main>. ---- */}
-      <div>
       {/* ---- why it exists (same as the About page's purpose) ---- */}
-      <section className="grid-texture grid-shimmer">
-        <div className="mx-auto max-w-7xl px-5 pt-10 pb-2 sm:px-8 sm:pt-12">
-          <StorySection label="Why it exists" title={<>Reporting shouldn't be <span className="hl">the end of the story</span></>} art={<PurposeArt />}>
+      <Section label="Why it exists" title={<>Reporting shouldn't be <span className="hl">the end of the story</span></>}>
+        <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-8">
+          <div className="space-y-4 text-lg leading-relaxed text-soft lg:col-span-5">
             <p>
               Everyone has walked past the same mattress in the same lay-by for weeks. Someone probably reported it. Did they? Did anything happen? Was it actually cleared, or just marked as done?
             </p>
             <p>
-              Resolve UK gives every street <strong className="text-ink">one public record</strong> of what has been reported and where it stands, so nobody has to wonder, chase or report the same thing twice.
+              Resolve UK gives every street <strong className="font-semibold text-ink">one public record</strong> of what has been reported and where it stands, so nobody has to wonder, chase or report the same thing twice.
             </p>
-          </StorySection>
-        </div>
-      </section>
-
-      <section id="how" className="grid-texture grid-shimmer scroll-mt-24">
-        <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-12">
-          <div className="grid gap-8 lg:grid-cols-[.8fr_1.2fr] lg:gap-10">
-            <Reveal className="accent-panel flex flex-col justify-center rounded-3xl p-8 sm:p-10">
-              <p className="eyebrow">How it works</p>
-              <h2 className="mt-4 text-4xl leading-[1.1] sm:text-5xl">Report it in a minute, then <span className="hl">follow it.</span></h2>
-              <p className="mt-5 text-lg leading-relaxed opacity-85">Each report has a public history. Whoever takes it on, whether that is a council, a contractor or another organisation, adds to that history as it moves towards fixed.</p>
-            </Reveal>
-            <ol className="panel-tint divide-y divide-line overflow-hidden rounded-3xl">
-              {STEPS.map(([n, title, text], i) => (
-                <CornerHover as="li" key={n}>
-                  <Reveal delay={i * 70} className="grid grid-cols-[3rem_1fr] gap-4 p-4 sm:grid-cols-[4rem_1fr]">
-                    <span className="font-serif text-4xl leading-none text-honey-display sm:text-5xl">{n}</span>
-                    <div>
-                      <h3 className="text-xl font-semibold">{title}</h3>
-                      <p className="mt-2 leading-relaxed text-soft">{text}</p>
-                    </div>
-                  </Reveal>
-                </CornerHover>
-              ))}
-            </ol>
+          </div>
+          <div className="lg:col-span-6 lg:col-start-7">
+            <PurposeArt />
           </div>
         </div>
-      </section>
+      </Section>
+
+      {/* ---- how it works ---- */}
+      <Section
+        id="how"
+        label="How it works"
+        title={<>Report it in a minute, then <span className="hl">follow it.</span></>}
+        note="Each report has a public history. Whoever takes it on, whether that is a council, a contractor or another organisation, adds to that history as it moves towards fixed."
+      >
+        <ol className="grid gap-x-8 gap-y-10 md:grid-cols-3">
+          {STEPS.map(([n, title, text]) => (
+            <li key={n} className="border-t border-line-strong pt-5">
+              <span className="font-serif text-5xl leading-none text-honey-display">{n}</span>
+              <h3 className="mt-5 text-xl font-semibold">{title}</h3>
+              <p className="mt-2 leading-relaxed text-soft">{text}</p>
+            </li>
+          ))}
+        </ol>
+      </Section>
 
       {/* ---- what people report ---- */}
-      <section className="grid-texture grid-shimmer">
-        <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-12">
-          <Reveal className="panel-tint max-w-2xl rounded-3xl p-6 sm:p-8">
-            <p className="eyebrow">What you can report</p>
-            <h2 className="mt-4 text-4xl leading-[1.1] sm:text-5xl">The everyday problems that <span className="hl">wear a place down.</span></h2>
-          </Reveal>
-          <div className="mt-8 grid gap-8 md:grid-cols-3 md:grid-rows-2">
-            {/* The rotation lives on the inner <figure>, not the Reveal wrapper — GSAP writes its
-                own inline transform onto whatever element it animates, which would otherwise
-                silently override a Tailwind rotate class (inline style beats any class). */}
-            <Reveal className="md:col-span-2 md:row-span-2">
-              <figure className="photo-print group relative min-h-[20rem] -rotate-3 overflow-hidden rounded-lg">
-                <Pic name="rubbish-street" widths={[400, 678]} width={678} height={452} alt="Piles of black rubbish bags on a residential street" className="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-105" sizes="(min-width:768px) 66vw, 100vw" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-                <figcaption className="absolute bottom-0 p-6 text-white">
-                  <p className="font-serif text-3xl">Fly-tipping and dumped waste</p>
-                  <p className="mt-1 max-w-md text-sm text-white/80">Rubbish left on pavements and in lay-bys, and bags piled beside bins.</p>
-                </figcaption>
-              </figure>
-            </Reveal>
-            <Reveal delay={70}>
-              <figure className="photo-print group relative min-h-[12rem] rotate-3 overflow-hidden rounded-lg">
-                <Pic name="litter-picking-cumbria" widths={[400, 640]} width={640} height={427} alt="A volunteer litter-picking beside a path in Cumbria" className="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-105" sizes="(min-width:768px) 33vw, 100vw" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent" />
-                <figcaption className="absolute bottom-0 p-5 text-white">
-                  <p className="font-serif text-2xl">Litter</p>
-                </figcaption>
-              </figure>
-            </Reveal>
-            <Reveal delay={140}>
-              <figure className="photo-print group relative min-h-[12rem] -rotate-2 overflow-hidden rounded-lg">
-                <Pic name="roadside-litter" widths={[400, 480]} width={480} height={639} alt="Litter scattered along a roadside verge" className="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-105" sizes="(min-width:768px) 33vw, 100vw" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent" />
-                <figcaption className="absolute bottom-0 p-5 text-white">
-                  <p className="font-serif text-2xl">Roadside litter</p>
-                </figcaption>
-              </figure>
-            </Reveal>
-          </div>
-          <ul className="panel-tint mt-10 grid grid-cols-1 gap-x-8 gap-y-2 rounded-3xl p-6 sm:grid-cols-2 sm:p-8 lg:grid-cols-4">
-            {OTHER_TYPES.map(([title, text], i) => (
-              <CornerHover as="li" key={title}>
-                <Reveal delay={i * 50} className="border-t border-line p-4">
-                  <p className="font-semibold">{title}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-soft">{text}</p>
-                </Reveal>
-              </CornerHover>
-            ))}
-          </ul>
+      <Section label="What you can report" title={<>The everyday problems that <span className="hl">wear a place down.</span></>}>
+        <div className="grid gap-4 md:grid-cols-3 md:grid-rows-2">
+          <figure className="relative min-h-[20rem] overflow-hidden rounded-lg md:col-span-2 md:row-span-2">
+            <Pic name="rubbish-street" widths={[400, 678]} width={678} height={452} alt="Piles of black rubbish bags on a residential street" className="absolute inset-0 size-full object-cover" sizes="(min-width:768px) 66vw, 100vw" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+            <figcaption className="absolute bottom-0 p-6 text-white">
+              <p className="font-serif text-3xl">Fly-tipping and dumped waste</p>
+              <p className="mt-1 max-w-md text-sm text-white/80">Rubbish left on pavements and in lay-bys, and bags piled beside bins.</p>
+            </figcaption>
+          </figure>
+          <figure className="relative min-h-[12rem] overflow-hidden rounded-lg">
+            <Pic name="litter-picking-cumbria" widths={[400, 640]} width={640} height={427} alt="A volunteer litter-picking beside a path in Cumbria" className="absolute inset-0 size-full object-cover" sizes="(min-width:768px) 33vw, 100vw" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent" />
+            <figcaption className="absolute bottom-0 p-5 text-white">
+              <p className="font-serif text-2xl">Litter</p>
+            </figcaption>
+          </figure>
+          <figure className="relative min-h-[12rem] overflow-hidden rounded-lg">
+            <Pic name="roadside-litter" widths={[400, 480]} width={480} height={639} alt="Litter scattered along a roadside verge" className="absolute inset-0 size-full object-cover" sizes="(min-width:768px) 33vw, 100vw" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent" />
+            <figcaption className="absolute bottom-0 p-5 text-white">
+              <p className="font-serif text-2xl">Roadside litter</p>
+            </figcaption>
+          </figure>
         </div>
-      </section>
+        <ul className="mt-10 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
+          {OTHER_TYPES.map(([title, text]) => (
+            <li key={title} className="border-t border-line-strong py-4">
+              <p className="font-semibold">{title}</p>
+              <p className="mt-1 text-sm leading-relaxed text-soft">{text}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
 
       {/* ---- why it matters: one chart from DEFRA's official statistics ---- */}
-      <section className="grid-texture grid-shimmer">
-        <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-12">
-          <Reveal className="panel-tint grid gap-10 rounded-3xl p-6 sm:p-10 lg:grid-cols-[.85fr_1.15fr] lg:items-center">
-            <div>
-              <p className="eyebrow">Why it matters</p>
-              <h2 className="mt-4 text-4xl leading-[1.1] sm:text-5xl">Fly-tipping <span className="hl">keeps rising.</span></h2>
-              <p className="mt-5 text-lg leading-relaxed text-soft">
-                Councils in England dealt with <strong className="font-semibold text-ink">1.26 million</strong> fly-tipping incidents in 2024/25, up 9% in a year and nearly a third more than in 2018/19.
-              </p>
-              <p className="mt-3 leading-relaxed text-soft">
-                Over a third (37%) were on pavements and roads, and 62% involved household waste: the kind of problem anyone walking past can report.
-              </p>
-              <Link to="/why" className="link-nudge mt-6 inline-flex font-semibold text-accent">
-                More on why it matters <Icon name="arrow" className="size-4" />
-              </Link>
-            </div>
+      <Section label="Why it matters" title={<>Fly-tipping <span className="hl">keeps rising.</span></>}>
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-4">
+            <p className="text-lg leading-relaxed text-soft">
+              Councils in England dealt with <strong className="font-semibold text-ink">1.26 million</strong> fly-tipping incidents in 2024/25, up 9% in a year and nearly a third more than in 2018/19.
+            </p>
+            <p className="mt-3 leading-relaxed text-soft">
+              Over a third (37%) were on pavements and roads, and 62% involved household waste: the kind of problem anyone walking past can report.
+            </p>
+            <Link to="/why" className="link-nudge mt-6 inline-flex font-semibold text-accent">
+              More on why it matters <Icon name="arrow" className="size-4" />
+            </Link>
+          </div>
+          <div className="lg:col-span-7 lg:col-start-6">
             <FlyTippingChart />
-          </Reveal>
+          </div>
         </div>
-      </section>
+      </Section>
 
       {/* ---- the journey ---- */}
-      <section className="grid-texture grid-shimmer border-y border-line">
-        <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-12">
-          <Reveal className="panel-tint max-w-2xl rounded-3xl p-6 sm:p-8">
-            <p className="eyebrow">What happens to a report</p>
-            <h2 className="mt-4 text-4xl leading-[1.1] sm:text-5xl">From reported to <span className="hl">fixed</span>, one step at a time.</h2>
-          </Reveal>
-          {/* Padding lives on this wrapper, not the <ol> itself — .timeline-rail's connecting
-              line is positioned relative to the ol's own box, so padding it directly would pull
-              the line out of line with the dots. */}
-          <div className="panel-tint mt-8 overflow-hidden rounded-3xl p-6 sm:p-8">
-            <ol className="timeline-rail grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-6">
-              {STAGES.map(([title, text], n) => (
-                <CornerHover as="li" key={title}>
-                  <Reveal delay={n * 50} className="block p-4 pt-0">
-                    <span className="timeline-dot">{n + 1}</span>
-                    <h3 className="mt-4 text-base font-semibold leading-snug">{title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-soft">{text}</p>
-                  </Reveal>
-                </CornerHover>
-              ))}
-            </ol>
-          </div>
-          <Reveal className="accent-panel mt-8 max-w-3xl rounded-3xl p-7 sm:p-8">
-            <p className="text-lg leading-relaxed">
-              <b className="font-semibold">Cleared and verified mean different things.</b> Cleared is the responsible body saying the work is done. Verified is someone else confirming it. The site shows both, so you can see the difference.
-            </p>
-          </Reveal>
-        </div>
-      </section>
+      <Section label="What happens to a report" title={<>From reported to <span className="hl">fixed</span>, one step at a time.</>}>
+        <ol className="timeline-rail grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-6">
+          {STAGES.map(([title, text], n) => (
+            <li key={title}>
+              <span className="timeline-dot">{n + 1}</span>
+              <h3 className="mt-4 text-base font-semibold leading-snug">{title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-soft">{text}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="note-rule mt-12 max-w-3xl text-lg leading-relaxed">
+          <b className="font-semibold">Cleared and verified mean different things.</b> Cleared is the responsible body saying the work is done. Verified is someone else confirming it. The site shows both, so you can see the difference.
+        </p>
+      </Section>
 
       {/* ---- find out more ---- */}
-      <section className="grid-texture grid-shimmer">
-        <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-12">
-          <Reveal className="panel-tint rounded-3xl p-8 sm:p-10">
-            <h2 className="text-3xl leading-[1.1] sm:text-4xl">Find out <span className="hl">more</span></h2>
-            <ul className="mt-8 grid gap-6 md:grid-cols-3 md:gap-0 md:divide-x md:divide-line">
-              {MORE.map(([to, title, text]) => (
-                <li key={to} className="md:px-8 md:first:pl-0 md:last:pr-0">
-                  <Link to={to} className="group block">
-                    <span className="flex items-center gap-2 font-serif text-2xl">
-                      {title}
-                      <Icon name="arrow" className="size-5 transition-transform group-hover:translate-x-1" />
-                    </span>
-                    <span className="mt-2 block leading-relaxed text-soft">{text}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ---- closing call to action ---- */}
-      <section className="grid-texture grid-shimmer px-3 pt-6 pb-16 sm:px-6">
-        <div className="relative isolate mx-auto max-w-7xl overflow-hidden rounded-2xl">
-          <div className="cta-bg absolute inset-0 -z-20" role="img" aria-label="Countryside landscape, toned green" />
-          <div className="cta-tone absolute inset-0 -z-20" aria-hidden="true" />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-bg/90 via-bg/45 to-transparent" />
-          <div className="px-7 py-16 sm:px-14 sm:py-20">
-            <Reveal as="h2" className="max-w-xl text-4xl leading-[1.08] sm:text-6xl">Seen something that needs fixing?</Reveal>
-            <Reveal as="p" delay={80} className="mt-4 max-w-md text-lg text-soft">Reporting takes about a minute.</Reveal>
-            <Reveal delay={160} className="mt-8 flex flex-wrap gap-3">
-              <Link to="/report" className="btn btn-primary text-base">
-                Report a problem <Icon name="arrow" />
+      <Section title={<>Find out <span className="hl">more</span></>}>
+        <ul className="grid gap-x-8 md:grid-cols-3">
+          {MORE.map(([to, title, text]) => (
+            <li key={to} className="border-t border-line-strong">
+              <Link to={to} className="group block py-5">
+                <span className="flex items-center gap-2 font-serif text-2xl">
+                  {title}
+                  <Icon name="arrow" className="size-5 transition-transform group-hover:translate-x-1" />
+                </span>
+                <span className="mt-2 block leading-relaxed text-soft">{text}</span>
               </Link>
-              <button type="button" className="btn btn-ghost text-base" onClick={openInstallDialog}>
-                Install the app
-              </button>
-            </Reveal>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {/* ---- closing call to action: a full-width band, the page's second loud moment ---- */}
+      <section className="relative isolate mt-6 overflow-hidden">
+        <div className="cta-bg absolute inset-0 -z-20" role="img" aria-label="Countryside landscape, toned green" />
+        <div className="cta-tone absolute inset-0 -z-20" aria-hidden="true" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-bg/90 via-bg/45 to-transparent" />
+        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
+          <h2 className="max-w-xl text-4xl leading-[1.08] sm:text-6xl">Seen something that needs fixing?</h2>
+          <p className="mt-4 max-w-md text-lg text-soft">Reporting takes about a minute.</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link to="/report" className="btn btn-primary text-base">
+              Report a problem <Icon name="arrow" />
+            </Link>
+            <button type="button" className="btn btn-ghost text-base" onClick={openInstallDialog}>
+              Install the app
+            </button>
           </div>
         </div>
       </section>
-      </div>
     </main>
   )
 }

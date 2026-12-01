@@ -61,10 +61,19 @@ function room(el: HTMLElement): { lo: number; hi: number } {
   return { lo: Math.max(8, hb + 4), hi: nt - 8 }
 }
 
+/** Pinned to the screen (it, or something around it, is position: fixed), so scrolling never moves it. */
+function pinned(el: HTMLElement): boolean {
+  for (let n: HTMLElement | null = el; n && n !== document.body; n = n.parentElement) {
+    if (getComputedStyle(n).position === 'fixed') return true
+  }
+  return false
+}
+
 /** Where to scroll so the part and its note both fit; null when it is already fine or can't move. */
 function scrollTarget(el: HTMLElement, bubbleH: number): number | null {
   const { lo, hi } = room(el)
   if (lo <= 8 && hi >= window.innerHeight - 8) return null // in the header or tab bar: fixed in place
+  if (pinned(el)) return null // e.g. the report form's Send bar: scrolling the page won't move it
   const r = el.getBoundingClientRect()
   const need = r.height + 16 + 18 + bubbleH
   const avail = hi - lo
@@ -94,7 +103,24 @@ function settled(): Promise<void> {
   })
 }
 
-async function waitFor(selector: string, ms = 7000): Promise<boolean> {
+/** Something else is covering the page: a dialog ("What's new", install help, a report drawer, the
+ *  big map) or the opening logo splash. A tour that started then would light parts of the page
+ *  through that window, and its own dimmed layer would block the button that closes it. */
+function coveredByOther(): boolean {
+  // A closed window that stays on the page (the report drawer) is marked aria-hidden: not counted.
+  return !!document.querySelector('[aria-modal="true"]:not(.tour):not([aria-hidden="true"]), [data-splash]')
+}
+
+/** Waits until nothing else is covering the page. False if the person has moved to another page meanwhile. */
+async function clearOf(route: string): Promise<boolean> {
+  while (coveredByOther()) {
+    if (window.location.pathname !== route) return false
+    await new Promise((r) => setTimeout(r, 250))
+  }
+  return window.location.pathname === route
+}
+
+async function waitFor(selector: string, ms = 12000): Promise<boolean> {
   const end = Date.now() + ms
   while (Date.now() < end) {
     if (find(selector)) return true
@@ -112,7 +138,9 @@ export function TourProvider({ children }: { children: ReactNode }) {
 
   const run = useCallback(async (t: Tour) => {
     if (!(await waitFor(t.ready))) return
-    await new Promise((r) => setTimeout(r, 900)) // let the page's own entrance finish first
+    await new Promise((r) => setTimeout(r, 600)) // let the page settle (late content, the first layout)
+    // "What's new", the logo splash or another dialog may be open: start once it has been closed.
+    if (!(await clearOf(t.route))) return
     markSeen(t.id)
     setTour(t)
   }, [])
@@ -158,6 +186,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
 
 function TourOverlay({ tour, onClose }: { tour: Tour; onClose: () => void }) {
   const [i, setI] = useState(0)
+  const layer = useRef<HTMLDivElement>(null)
   const spot = useRef<HTMLDivElement>(null)
   const bubble = useRef<HTMLDivElement>(null)
   const arrow = useRef<HTMLDivElement>(null)
@@ -207,27 +236,38 @@ function TourOverlay({ tour, onClose }: { tour: Tour; onClose: () => void }) {
         top = r.top
         bot = r.bottom
       }
-      let below: boolean
-      let bTop: number
-      if (bot + pad + gap + bh <= hi) {
-        below = true
-        bTop = bot + pad + gap
-      } else if (top - pad - gap - bh >= lo) {
-        below = false
-        bTop = top - pad - gap - bh
-      } else {
-        // No room above or below: the note sits at the bottom and the light shows the top of the part.
-        below = true
-        bTop = hi - bh
-        bot = Math.max(top + 40, Math.min(bot, bTop - gap - pad))
-      }
       const sl = Math.max(4, r.left - pad)
       const sr = Math.min(vw - 4, r.right + pad)
+      // The whole visible part is always lit; only the note moves to make room.
       gsap.to(sp, { left: sl, top: top - pad, width: sr - sl, height: bot - top + pad * 2, ...tw })
-      const left = Math.min(Math.max(12, r.left + r.width / 2 - bw / 2), vw - bw - 12)
-      gsap.to(bu, { left, top: bTop, width: bw, ...tw })
-      const ax = Math.min(Math.max(left + 20, (sl + sr) / 2), left + bw - 20)
-      gsap.set(ar, { autoAlpha: 1, left: ax - 9, top: below ? bTop - 14 : bTop + bh, rotation: below ? 0 : 180 })
+      let left = Math.min(Math.max(12, r.left + r.width / 2 - bw / 2), vw - bw - 12)
+      if (bot + pad + gap + bh <= hi) {
+        // Below the part.
+        const bTop = bot + pad + gap
+        gsap.to(bu, { left, top: bTop, width: bw, ...tw })
+        const ax = Math.min(Math.max(left + 20, (sl + sr) / 2), left + bw - 20)
+        gsap.set(ar, { autoAlpha: 1, left: ax - 9, top: bTop - 14, rotation: 0 })
+      } else if (top - pad - gap - bh >= lo) {
+        // Above it.
+        const bTop = top - pad - gap - bh
+        gsap.to(bu, { left, top: bTop, width: bw, ...tw })
+        const ax = Math.min(Math.max(left + 20, (sl + sr) / 2), left + bw - 20)
+        gsap.set(ar, { autoAlpha: 1, left: ax - 9, top: bTop + bh, rotation: 180 })
+      } else {
+        // A tall part (a map, a long list): beside it if there is room, otherwise laid over its
+        // lower edge, still inside the light, so the light never has to be cut short.
+        const mid = (top + bot) / 2
+        const bTop = Math.min(Math.max(lo, mid - bh / 2), hi - bh)
+        if (sr + gap + bw <= vw - 12) left = sr + gap
+        else if (sl - gap - bw >= 12) left = sl - gap - bw
+        else {
+          gsap.to(bu, { left, top: Math.max(lo, bot - bh - 12), width: bw, ...tw })
+          gsap.set(ar, { autoAlpha: 0 })
+          return
+        }
+        gsap.to(bu, { left, top: bTop, width: bw, ...tw })
+        gsap.set(ar, { autoAlpha: 0 })
+      }
     },
     [still],
   )
@@ -264,11 +304,16 @@ function TourOverlay({ tour, onClose }: { tour: Tour; onClose: () => void }) {
     window.addEventListener('scroll', follow, { passive: true })
     window.addEventListener('resize', follow)
     const bob = still ? null : gsap.to(arrow.current, { y: -6, duration: 0.6, ease: 'sine.inOut', yoyo: true, repeat: -1 })
-    if (!still) gsap.fromTo([spot.current, bubble.current], { opacity: 0 }, { opacity: 1, duration: 0.35 })
+    // The fade-in is on the whole layer, never on the spotlight or the note themselves: placing
+    // those cancels any animation still running on them (overwrite), and a fade cancelled halfway
+    // left the tour invisible while it still blocked every click.
+    const fade = still ? null : gsap.fromTo(layer.current, { opacity: 0 }, { opacity: 1, duration: 0.35 })
     return () => {
       window.removeEventListener('scroll', follow)
       window.removeEventListener('resize', follow)
       bob?.kill()
+      fade?.kill()
+      if (layer.current) layer.current.style.opacity = ''
     }
   }, [place, still])
 
@@ -285,7 +330,7 @@ function TourOverlay({ tour, onClose }: { tour: Tour; onClose: () => void }) {
 
   if (!step) return null
   return createPortal(
-    <div className="tour fixed inset-0 z-[130]" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div ref={layer} className="tour fixed inset-0 z-[130]" role="dialog" aria-modal="true" aria-labelledby="tour-title">
       {/* Swallows clicks on the dimmed page. */}
       <div className="absolute inset-0" onClick={(e) => e.stopPropagation()} />
       <div ref={spot} className="tour-spot" />

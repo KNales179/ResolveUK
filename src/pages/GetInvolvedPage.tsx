@@ -20,9 +20,9 @@ const COMMUNITY: Array<[IconName, string, string]> = [
 
 function ActionList({ items }: { items: Array<[IconName, string, string]> }) {
   return (
-    <ul className="mt-6 space-y-4">
+    <ul className="mt-6 divide-y divide-line border-y border-line">
       {items.map(([icon, title, text]) => (
-        <CornerHover as="li" key={title} className="card flex gap-4 rounded-2xl p-5">
+        <CornerHover as="li" key={title} className="flex gap-4 py-5">
           <span className="tile-icon size-11 shrink-0 rounded-xl">
             <Icon name={icon} className="size-5" />
           </span>
@@ -40,7 +40,7 @@ export function GetInvolvedPage() {
   return (
     <div className="relative">
       <PageBackdrop />
-      <main className="cv grid-texture grid-shimmer mx-auto max-w-7xl px-5 pb-24 pt-32 sm:px-8 sm:pt-40">
+      <main className="cv relative mx-auto max-w-7xl px-5 pb-24 pt-32 sm:px-8 sm:pt-40">
         <Reveal className="accent-panel rounded-3xl p-8 sm:p-12">
           <p className="eyebrow">Get involved</p>
           <h1 className="mt-4 max-w-2xl text-4xl sm:text-5xl">Things you can do, <span className="hl">on your own or with others.</span></h1>
@@ -65,7 +65,7 @@ export function GetInvolvedPage() {
               solid background (see the same pattern on the homepage's "Three ways" section). */}
           <ul className="panel-tint divide-y divide-line mt-6 overflow-hidden rounded-3xl lg:hidden">
             {COMMUNITY.map(([icon, title, text], i) => (
-              <CornerHover as="li" key={title} className="flex items-start gap-3.5 px-5 py-4">
+              <CornerHover as="li" key={title} className="flex items-start gap-3.5 py-4">
                 <span className="tile-icon size-10 shrink-0 rounded-lg">
                   <Icon name={icon} className="size-4" />
                 </span>
@@ -82,18 +82,18 @@ export function GetInvolvedPage() {
 
           <div className="mt-6 hidden gap-5 lg:grid lg:grid-cols-[1.3fr_1fr]">
             <CornerHover className="block">
-              <div className="accent-panel hover-lift flex h-full flex-col justify-center rounded-3xl p-8 sm:p-10">
-                <span className="tile-icon size-14 rounded-2xl bg-black/10">
+              <div className="flex h-full flex-col border-t border-line-strong pt-6">
+                <span className="tile-icon size-14 rounded-2xl">
                   <Icon name={COMMUNITY[0][0]} className="size-7" />
                 </span>
                 <h3 className="mt-6 font-serif text-3xl">{COMMUNITY[0][1]}</h3>
-                <p className="mt-3 max-w-md leading-relaxed opacity-85">{COMMUNITY[0][2]}</p>
+                <p className="mt-3 max-w-md leading-relaxed text-soft">{COMMUNITY[0][2]}</p>
               </div>
             </CornerHover>
             <div className="grid gap-5">
               {COMMUNITY.slice(1).map(([icon, title, text], i) => (
                 <CornerHover key={title} className="block">
-                  <div className="card hover-lift flex h-full gap-4 rounded-3xl p-6">
+                  <div className="flex h-full gap-4 border-t border-line-strong pt-6">
                     <span className="tile-icon size-11 shrink-0 rounded-xl">
                       <Icon name={icon} className="size-5" />
                     </span>

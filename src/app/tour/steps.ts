@@ -66,7 +66,7 @@ export const TOURS: Tour[] = [
       { target: '#step-description', title: '2. Describe it', body: 'A line or two is enough: what it is and anything that helps find it.' },
       { target: '#step-photo', title: '3. Add a photo', body: 'A photo makes it much quicker to deal with. Big photos are shrunk, and the hidden location inside them is removed.' },
       { target: '#step-location', title: '4. Where is it?', body: 'Use your location, or open the big map: search a street or postcode and drag the map until the pin sits on the spot.' },
-      { target: 'form button[type="submit"]', title: 'Send it', body: 'If someone has already reported the same thing nearby, you can add your support to theirs instead of sending it twice.' },
+      { target: '[data-tour="send"]', title: 'Send it', body: 'If someone has already reported the same thing nearby, you can add your support to theirs instead of sending it twice.' },
     ],
   },
   {
@@ -78,7 +78,7 @@ export const TOURS: Tour[] = [
     ready: '[data-report]',
     steps: [
       { target: null, title: 'Reports', body: 'Every problem reported, newest first, and where each one stands.' },
-      { target: '[aria-label="Filter by status"]', title: 'Filter', body: 'Show only reported, in progress, cleared or verified problems, or search for a place or a type.' },
+      { target: '[data-tour="report-filters"]', title: 'Search and filter', body: 'Search for a place or a type, or show only reported, in progress, cleared or verified problems.' },
       { target: '[data-report]', title: 'A report', body: 'The photo, the type, and the step it is on. Tap it to open the full history, who is dealing with it, and to follow it.' },
     ],
   },
@@ -132,7 +132,7 @@ export const TOURS: Tour[] = [
     roles: ['staff', 'admin'],
     steps: [
       { target: null, title: 'Staff', body: 'Reports for your council or contractor, and the tools to move each one on.' },
-      { target: '.stat-tile', title: 'At a glance', body: 'How many are new, in progress, overdue and done. Tap a tile to show just those.' },
+      { target: '[data-tour="staff-stats"]', title: 'At a glance', body: 'How many are new, in progress, overdue and done. Tap a tile to show just those.' },
       { target: '[data-tour="staff-queue"]', title: 'The queue', body: 'Acknowledge a report, schedule it, mark it cleared, or offer a safe one to a local group.' },
     ],
   },

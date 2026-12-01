@@ -4,7 +4,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import maplibregl, { type Map as MapLibreMap, type Marker } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import '../../map.css'
-import { useThemeName, type ThemeName } from '../../lib/theme'
 import { useReports } from '../../lib/useReports'
 import { useCategories } from '../../lib/categories'
 import { STATUS_LABELS, statusGroup, type StatusGroup } from '../../lib/status'
@@ -14,10 +13,11 @@ import { useAppSession } from '../session'
 import { areaAt, setAreas } from '../components/AreaMap'
 import { useOrgs } from '../orgsData'
 
-const STYLES: Record<ThemeName, string> = {
-  light: 'https://tiles.openfreemap.org/styles/liberty',
-  dark: 'https://tiles.openfreemap.org/styles/liberty', // darkened by a CSS filter, see MapPicker
-}
+// The light map in both themes: a map is a picture of a real place, so it stays light.
+const STYLE = 'https://tiles.openfreemap.org/styles/liberty'
+// Tilted, so the buildings stand up in 3D once you zoom into a street (the map draws them from
+// zoom 14). The compass button puts it back flat and facing north.
+const TILT = 50
 
 const GROUPS: Array<{ id: StatusGroup; label: string }> = [
   { id: 'reported', label: 'Reported' },
@@ -41,7 +41,6 @@ function pin(group: StatusGroup, label: string): HTMLElement {
 export function AppMap() {
   const s = useAppSession()
   const navigate = useNavigate()
-  const theme = useThemeName()
   const categories = useCategories()
   const { reports, usingSamples } = useReports({ samplesOnly: s.demo })
   const [show, setShow] = useState<Record<StatusGroup, boolean>>({ reported: true, progress: true, cleared: true, verified: true, closed: false })
@@ -59,14 +58,14 @@ export function AppMap() {
   // The map itself, created once.
   useEffect(() => {
     if (!box.current || map.current) return
-    const m = new maplibregl.Map({ container: box.current, style: STYLES[theme], center: [-2.5, 54.2], zoom: 5, attributionControl: { compact: true } })
+    const m = new maplibregl.Map({ container: box.current, style: STYLE, center: [-2.5, 54.2], zoom: 5, pitch: TILT, maxPitch: 70, attributionControl: { compact: true } })
     foldCredits(m)
-    m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
+    m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right')
     map.current = m
     // The map measures its box when it is created, which can be before the page has finished
     // laying out; re-measure once loaded and whenever the box changes size, so it always fills it.
     m.on('load', () => m.resize())
-    // Areas are a map layer, which a theme change (a new map style) wipes; redraw them each time.
+    // Areas are a map layer, drawn once the map style has loaded.
     m.on('style.load', () => setAreas(m, areaState.current.orgs, areaState.current.on))
     m.on('click', (e) => {
       const id = areaAt(m, e.point)
@@ -84,10 +83,6 @@ export function AppMap() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-
-  useEffect(() => {
-    map.current?.setStyle(STYLES[theme])
-  }, [theme])
 
   useEffect(() => {
     const m = map.current
@@ -108,7 +103,9 @@ export function AppMap() {
     if (visible.length) {
       const b = new maplibregl.LngLatBounds()
       visible.forEach((r) => b.extend([r.lng, r.lat]))
-      m.fitBounds(b, { padding: 70, maxZoom: 14, duration: 600 })
+      // Fitted flat, then tilted: fitting the view on its own lays the map back flat.
+      const cam = m.cameraForBounds(b, { padding: 70, maxZoom: 14 })
+      if (cam) m.easeTo({ ...cam, pitch: TILT, duration: 600 })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, navigate])
@@ -153,7 +150,7 @@ export function AppMap() {
             </div>
           )}
         </div>
-        <aside className="card max-h-[62svh] overflow-y-auto rounded-3xl p-5" data-lenis-prevent>
+        <aside className="card max-h-[62svh] overflow-y-auto rounded-3xl p-5">
           <p className="text-sm font-semibold text-soft">
             {visible.length} {visible.length === 1 ? 'report' : 'reports'} shown
           </p>

@@ -75,7 +75,7 @@ export function InstallDialog() {
     <>
       <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm" onClick={() => setOpen(false)} aria-hidden="true" />
       <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-        <div role="dialog" aria-modal="true" aria-labelledby="install-title" data-lenis-prevent className="card rise max-h-[88svh] w-full max-w-lg overflow-y-auto overscroll-contain p-6 sm:p-8">
+        <div role="dialog" aria-modal="true" aria-labelledby="install-title" className="card rise max-h-[88svh] w-full max-w-lg overflow-y-auto overscroll-contain p-6 sm:p-8">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <img src="/icons/icon-192.png" alt="" className="size-12 shrink-0 rounded-xl" />

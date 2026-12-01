@@ -81,7 +81,7 @@ export function ReportsPage({ demo = false, storySlot }: { demo?: boolean; story
           <SentNotice text={notice} className="mt-8" />
         )}
 
-        <div className="rise relative z-20 mt-10 flex flex-wrap items-center gap-3" style={{ animationDelay: '.1s' }}>
+        <div data-tour="report-filters" className="rise relative z-20 mt-10 flex flex-wrap items-center gap-3" style={{ animationDelay: '.1s' }}>
           <label className="relative w-full sm:w-auto sm:min-w-[14rem] sm:max-w-sm sm:flex-1">
             <span className="sr-only">Search reports</span>
             <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-soft">

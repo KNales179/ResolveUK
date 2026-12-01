@@ -18,7 +18,7 @@ export function UpdateBanner() {
   if (!visible) return null
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 sm:justify-end sm:px-6">
+    <div className="pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4 sm:justify-end sm:px-6" style={{ bottom: 'calc(var(--tabbar-h, 0px) + 1rem)' }}>
       <div role="status" className="card pointer-events-auto flex w-full max-w-sm items-start gap-3 p-4 shadow-2xl">
         <span className="icon-btn shrink-0" aria-hidden="true">
           <Icon name="rotate" />

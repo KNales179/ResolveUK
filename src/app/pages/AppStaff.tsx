@@ -102,7 +102,7 @@ export function AppStaff() {
       )}
 
       {/* The numbers */}
-      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
+      <div data-tour="staff-stats" className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
         {tiles.map((t) => {
           const body = (
             <>

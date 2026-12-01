@@ -82,7 +82,7 @@ export function NotificationBell() {
           {list.length === 0 ? (
             <p className="px-3 pb-3 text-sm text-soft">Nothing yet. Follow a report to hear each time it moves on.</p>
           ) : (
-            <ul className="max-h-[60svh] overflow-y-auto" data-lenis-prevent>
+            <ul className="max-h-[60svh] overflow-y-auto">
               {list.map((n) => (
                 <li key={n.id}>
                   <Link to={noticeLink(n)} onClick={() => setOpen(false)} className={`notice-item ${n.read_at ? '' : 'notice-new'}`}>

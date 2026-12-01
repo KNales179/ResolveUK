@@ -12,11 +12,11 @@ export function Frame({ title, children }: { title: string; children: ReactNode 
   return (
     <div className="relative">
       <PageBackdrop />
-      <main className="grid-texture grid-shimmer grid min-h-svh place-items-center px-5 py-16">
+      <main className="relative grid min-h-svh place-items-center px-5 py-16">
         <div className="rise card w-full max-w-md rounded-3xl p-8">
-          <Link to="/" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
+          <Link to="/" className="flex items-center gap-2.5">
             <Logo />
-            <span>Resolve UK</span>
+            <span className="wordmark text-lg">Resolve</span>
           </Link>
           <h1 className="mt-6 text-4xl">{title}</h1>
           {children}

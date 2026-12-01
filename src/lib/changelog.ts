@@ -20,6 +20,125 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.18.2',
+    date: '2026-12-01',
+    title: 'Buttons that stand out',
+    highlights: [
+      {
+        icon: 'check',
+        title: 'Clearer buttons and fields',
+        body: 'Outlined buttons, the round buttons in the header, map filters, text fields and cards you can press now have firmer edges, so none of them fade into the background in light or dark mode.',
+      },
+      {
+        icon: 'sparkles',
+        title: 'The contour glow is back',
+        body: 'On a computer, the contour lines at the top of each page light up around the mouse as it passes over them.',
+      },
+    ],
+  },
+  {
+    version: '3.18.1',
+    date: '2026-12-01',
+    title: 'The circle is back, and a Resolve cursor',
+    highlights: [
+      {
+        icon: 'sparkles',
+        title: 'Light and dark switch',
+        body: 'Switching between light and dark mode plays as a circle growing from the button until it fills the screen.',
+      },
+      {
+        icon: 'pin',
+        title: 'A Resolve cursor',
+        body: 'On a computer, the pointer is now a Deep Green arrow, with a small Mint location pin over anything you can click.',
+      },
+    ],
+  },
+  {
+    version: '3.18.0',
+    date: '2026-12-01',
+    title: 'Back on the brand',
+    highlights: [
+      {
+        icon: 'sparkles',
+        title: 'The Resolve wordmark and fonts',
+        body: 'RESOLVE is now written as in the brand kit, in bold spaced capitals, and headings use the same font. Body text stays easy to read.',
+      },
+      {
+        icon: 'check',
+        title: 'The brand colours',
+        body: 'Light mode uses the brand’s Clean Green White page, Deep Green text and Mint Green buttons, now rounded like the brand’s own. Dark mode uses the same colours turned down for night.',
+      },
+    ],
+  },
+  {
+    version: '3.17.3',
+    date: '2026-12-01',
+    title: 'Tours light the whole part',
+    highlights: [
+      {
+        icon: 'check',
+        title: 'Maps and long lists fully lit',
+        body: 'When a guided tour points at something tall, like a map or a long list, the whole visible part is now lit, not just its top. The note sits beside it, or over its lower edge when there is no room.',
+      },
+    ],
+  },
+  {
+    version: '3.17.2',
+    date: '2026-12-01',
+    title: 'Guided tours stay visible',
+    highlights: [
+      {
+        icon: 'check',
+        title: 'No more invisible tour',
+        body: 'A guided tour could fade away right after it opened while still blocking the page, so nothing could be clicked until a refresh. It now always stays on screen until you finish or skip it.',
+      },
+    ],
+  },
+  {
+    version: '3.17.1',
+    date: '2026-12-01',
+    title: 'Tours that wait their turn',
+    highlights: [
+      {
+        icon: 'check',
+        title: 'Guided tours no longer get stuck',
+        body: 'A tour now waits until the “What’s new” window or the opening logo has closed before it starts, instead of opening on top of them, where it lit the wrong things and blocked the button that closes them.',
+      },
+      {
+        icon: 'sparkles',
+        title: 'Tours point at the right things',
+        body: 'The Reports tour lights the whole search and filter row, the Staff tour lights all the number tiles, and the report form’s tour now ends on the Send report button.',
+      },
+      {
+        icon: 'camera',
+        title: 'Send report on phones, in the app',
+        body: 'On phones and tablets in the app, the Send report button sat underneath the tab bar and could not be tapped. It now sits just above it.',
+      },
+    ],
+  },
+  {
+    version: '3.17.0',
+    date: '2026-12-01',
+    title: 'A calmer, cleaner look',
+    highlights: [
+      {
+        icon: 'sparkles',
+        title: 'Quieter pages',
+        body: 'Pages now sit on a calm, plain background, with green kept for buttons, links and the things that matter. Sections are separated by fine lines instead of each sitting in its own box, and the contour lines appear only at the top of each page.',
+      },
+      {
+        icon: 'check',
+        title: 'Less movement, faster pages',
+        body: 'Sections are there as soon as you reach them, scrolling is the phone’s and browser’s own, and hovering no longer makes things jump, zoom or light up. The background colour is fixed, so the shade picker has gone.',
+      },
+      {
+        icon: 'map',
+        title: 'Maps in 3D, always light',
+        body: 'The app’s map is tilted, so buildings stand up in 3D as you zoom into a street; the compass button puts it back flat. Every map now stays light in both themes, so streets and labels read the same day or night.',
+      },
+    ],
+  },
+  {
     version: '3.16.8',
     date: '2026-11-24',
     title: 'The home photo on every screen',
