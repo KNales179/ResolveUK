@@ -20,6 +20,18 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.18.3',
+    date: '2026-12-07',
+    title: 'Always the latest version',
+    highlights: [
+      {
+        icon: 'rotate',
+        title: 'No more old versions',
+        body: 'Opening Resolve now shows the newest version straight away, with no repeated refreshing. If you are in the middle of writing something, it waits and lets you choose when to update.',
+      },
+    ],
+  },
+  {
     version: '3.18.2',
     date: '2026-12-01',
     title: 'Buttons that stand out',

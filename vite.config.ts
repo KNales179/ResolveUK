@@ -9,10 +9,8 @@ export default defineConfig({
     tailwindcss(),
     react(),
     VitePWA({
-      // 'prompt' instead of 'autoUpdate': a new service worker installs in the background but
-      // waits for someone to actually click "Install update" (see swUpdate.ts/UpdateBanner)
-      // before it takes over — autoUpdate was activating silently, which is why the page's
-      // on-screen content kept lagging a version behind until an unexplained manual refresh.
+      // 'prompt': a new version installs in the background and swUpdate.ts decides when it takes
+      // over (straight away if nothing has been typed on the page, otherwise via UpdateBanner).
       registerType: 'prompt',
       // Registered from main.tsx instead of an auto-injected inline <script>, so the site's
       // Content-Security-Policy can require scripts to come from this origin with no exceptions.
